@@ -69,7 +69,7 @@ export default function Home() {
   useEffect(() => {
     const fetchPosts = async () => {
       try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || "";
         const response = await fetch(`${baseUrl}/blog/posts?limit=5`);
         if (response.ok) {
           const data = await response.json();
@@ -1098,9 +1098,8 @@ export default function Home() {
                       {[...Array(24)].map((_, i) => (
                         <div
                           key={i}
-                          className={`flex-1 h-full rounded-none ${
-                            i < 15 ? 'bg-orange-500' : 'bg-gray-200'
-                          }`}
+                          className={`flex-1 h-full rounded-none ${i < 15 ? 'bg-orange-500' : 'bg-gray-200'
+                            }`}
                         ></div>
                       ))}
                     </div>
