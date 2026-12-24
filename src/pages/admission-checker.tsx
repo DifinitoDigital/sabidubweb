@@ -53,7 +53,7 @@ const GRADE_VALUES: Record<Grade, number> = {
 // --- Components ---
 
 const InputLabel = ({ children }: { children: React.ReactNode }) => (
-    <label className="block text-[11px] font-extrabold uppercase tracking-[0.15em] text-[#014751]/60 mb-2.5">{children}</label>
+    <label className="block text-sm font-semibold text-gray-700 mb-1.5">{children}</label>
 );
 
 const Select = ({ value, onChange, options, placeholder, icon: Icon }: { value: string, onChange: (val: string) => void, options: string[], placeholder?: string, icon?: any }) => (
@@ -61,7 +61,7 @@ const Select = ({ value, onChange, options, placeholder, icon: Icon }: { value: 
         <select
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            className="w-full bg-white border border-gray-200 text-gray-900 rounded-2xl px-5 py-4 appearance-none focus:outline-none focus:border-[#014751] focus:ring-4 focus:ring-[#014751]/5 transition-all font-semibold text-sm"
+            className="w-full h-12 bg-white border border-gray-300 text-gray-900 rounded-xl pl-4 pr-10 appearance-none focus:outline-none focus:border-[#014751] focus:ring-4 focus:ring-[#014751]/10 transition-all font-medium text-sm"
         >
             {placeholder && <option value="">{placeholder}</option>}
             {options.map(opt => <option key={opt} value={opt}>{opt}</option>)}
@@ -78,7 +78,8 @@ const GradeSelect = ({ value, onChange }: { value: Grade, onChange: (val: Grade)
         <select
             value={value}
             onChange={(e) => onChange(e.target.value as Grade)}
-            className="w-full bg-white border border-gray-200 text-gray-900 rounded-2xl px-4 py-4 appearance-none focus:outline-none focus:border-[#014751] focus:ring-4 focus:ring-[#014751]/5 text-center font-extrabold text-sm transition-all"
+            aria-label="Grade"
+            className="w-full h-12 bg-white border border-gray-300 text-gray-900 rounded-xl pl-3 pr-7 appearance-none focus:outline-none focus:border-[#014751] focus:ring-4 focus:ring-[#014751]/10 text-center font-bold text-sm transition-all"
         >
             {Object.keys(GRADE_VALUES).map(g => <option key={g} value={g}>{g}</option>)}
         </select>
@@ -112,11 +113,11 @@ const SearchableSelect = ({ value, onChange, options, placeholder, icon: Icon }:
         <div className="relative" ref={containerRef}>
             <div
                 onClick={() => setIsOpen(!isOpen)}
-                className="w-full bg-white border border-gray-200 text-gray-900 rounded-2xl px-5 py-4 flex items-center justify-between cursor-pointer focus-within:border-[#014751] focus-within:ring-4 focus-within:ring-[#014751]/5 transition-all"
+                className="w-full h-12 bg-white border border-gray-300 text-gray-900 rounded-xl px-4 flex items-center justify-between cursor-pointer hover:border-gray-400 transition-all"
             >
                 <div className="flex items-center gap-3 min-w-0">
                     {Icon && <Icon className={`w-4 h-4 shrink-0 ${value ? 'text-[#014751]' : 'text-gray-400'}`} />}
-                    <span className={`text-sm font-semibold truncate ${value ? 'text-gray-900' : 'text-gray-300'}`}>
+                    <span className={`text-sm font-medium truncate ${value ? 'text-gray-900' : 'text-gray-400'}`}>
                         {value || placeholder}
                     </span>
                 </div>
@@ -129,7 +130,7 @@ const SearchableSelect = ({ value, onChange, options, placeholder, icon: Icon }:
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 10 }}
-                        className="absolute z-50 left-0 right-0 mt-2 bg-white border border-gray-100 rounded-2xl overflow-hidden"
+                        className="absolute z-50 left-0 right-0 mt-2 bg-white border border-gray-200 rounded-xl overflow-hidden shadow-xl"
                     >
                         <div className="p-3 border-b border-gray-50 flex items-center gap-2">
                             <LuSearch className="w-3.5 h-3.5 text-gray-400" />
@@ -138,15 +139,15 @@ const SearchableSelect = ({ value, onChange, options, placeholder, icon: Icon }:
                                 type="text"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Search..."
-                                className="w-full bg-transparent border-none outline-none text-xs font-bold py-1"
+                                placeholder="Type to search"
+                                className="w-full bg-transparent border-none outline-none text-sm py-1"
                             />
                         </div>
                         <div className="max-h-[250px] overflow-y-auto py-2">
                             {placeholder && (
                                 <div
                                     onClick={() => { onChange(''); setIsOpen(false); setSearch(''); }}
-                                    className="px-4 py-2.5 text-xs font-bold text-[#014751] hover:bg-[#014751]/5 cursor-pointer"
+                                    className="px-4 py-2.5 text-sm font-medium text-[#014751] hover:bg-[#014751]/5 cursor-pointer"
                                 >
                                     {placeholder}
                                 </div>
@@ -156,13 +157,13 @@ const SearchableSelect = ({ value, onChange, options, placeholder, icon: Icon }:
                                     <div
                                         key={opt}
                                         onClick={() => { onChange(opt); setIsOpen(false); setSearch(''); }}
-                                        className={`px-4 py-2.5 text-xs font-bold hover:bg-gray-50 cursor-pointer transition-colors ${value === opt ? 'bg-[#014751]/5 text-[#014751]' : 'text-gray-600'}`}
+                                        className={`px-4 py-2.5 text-sm hover:bg-gray-50 cursor-pointer transition-colors ${value === opt ? 'bg-[#014751]/5 text-[#014751] font-semibold' : 'text-gray-700'}`}
                                     >
                                         {opt}
                                     </div>
                                 ))
                             ) : (
-                                <div className="px-4 py-4 text-center text-[10px] text-gray-400 font-bold uppercase tracking-widest">No results found</div>
+                                <div className="px-4 py-4 text-center text-sm text-gray-500">No matches</div>
                             )}
                         </div>
                     </motion.div>
@@ -1192,202 +1193,190 @@ export default function AdmissionChecker() {
     return (
         <div className={`min-h-screen bg-[#FDFDFD] text-gray-900 selection:bg-[#014751]/10 ${manrope.className}`}>
             <Head>
-                <title>Admission Assistant | SabiDub</title>
+                <title>Admission checker | See where you can get in | SabiDub</title>
+                <meta name="description" content="Enter your JAMB score and O'Level results to see your chances of admission into Nigerian universities." />
             </Head>
 
             <Navbar />
+            {/* Header */}
+            <section className="pt-32 sm:pt-36 pb-10 bg-white border-b border-gray-100">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-[1fr_360px] gap-8 items-end">
+                    <div>
+                        <p className="text-sm font-semibold text-[#014751] mb-3">Admission checker</p>
+                        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-gray-900 leading-tight">
+                            Find out where you can get admission
+                        </h1>
+                        <p className="mt-4 max-w-2xl text-lg text-gray-600 leading-relaxed">
+                            Enter your JAMB score and O&apos;Level results. We compare them with course requirements and cut-off marks
+                            at Nigerian universities and show your chances.
+                        </p>
+                        <ol className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-600">
+                            {["Add your exams", "Add your subjects", "Pick a course"].map((t, i) => (
+                                <li key={t} className="flex items-center gap-2">
+                                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#014751] text-xs font-bold text-white">{i + 1}</span>
+                                    {t}
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
 
-            {/* Premium Header/Banner */}
-            <div className="pt-32 pb-4 bg-white border-b border-gray-100">
-                <div className="max-w-7xl mx-auto px-6">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
-                        <div>
-                            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#014751]/5 text-[#014751] text-[10px] font-extrabold uppercase tracking-[0.2em] mb-4">
-                                <LuActivity className="w-3.5 h-3.5" />
-                                Smart Admission Intelligence
-                            </div>
-                            <h1 className="text-xl md:text-2xl lg:text-3xl font-black tracking-tight text-gray-900 mb-2">
-                                Future-Proof Your <span className="text-[#014751] relative">
-                                    Admission
-                                    <span className="absolute bottom-1 left-0 w-full h-[3px] md:h-[4px] bg-[#014751]/10 -z-10 rounded-full"></span>
-                                </span>
-                            </h1>
-                            <p className="max-w-md text-[10px] md:text-xs font-bold text-gray-400 leading-relaxed">
-                                Our AI-powered analyzer evaluates your academic profile against thousands of institutional requirements across Nigeria.
-                            </p>
-                        </div>
-
-                        {/* Resume Section */}
-                        <div className="bg-white border border-gray-100 rounded-[1.5rem] p-4 max-w-xs w-full relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 w-24 h-24 bg-[#014751]/5 rounded-full -mr-12 -mt-12 blur-xl group-hover:bg-[#014751]/10 transition-colors" />
-                            <label className="block text-[9px] font-black uppercase tracking-[0.15em] text-[#014751]/50 mb-2 ml-1">
-                                RESUME PREVIOUS CHECK
-                            </label>
-                            <div className="flex gap-2 relative z-10">
-                                <input
-                                    type="text"
-                                    value={resumePaymentId}
-                                    onChange={(e) => setResumePaymentId(e.target.value)}
-                                    placeholder="Enter Payment ID"
-                                    className="flex-1 bg-gray-50 px-3.5 py-2.5 rounded-xl text-xs font-bold border-none focus:ring-1 focus:ring-[#014751]/20 transition-all placeholder:text-gray-300"
-                                />
-                                <button
-                                    onClick={handleResumeCheck}
-                                    disabled={isResuming || !resumePaymentId.trim()}
-                                    className="w-10 h-10 bg-[#014751] hover:bg-[#013b43] text-white rounded-xl flex items-center justify-center transition-all disabled:opacity-50 active:scale-95"
-                                >
-                                    {isResuming ? (
-                                        <div className="w-4 h-4 border-2 border-t-white border-white/20 rounded-full animate-spin" />
-                                    ) : (
-                                        <LuArrowRight className="w-4 h-4" />
-                                    )}
-                                </button>
-                            </div>
+                    <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
+                        <label htmlFor="resume-id" className="block text-sm font-semibold text-gray-800">Already paid?</label>
+                        <p className="text-xs text-gray-500 mb-2">Enter your payment ID to open your report again.</p>
+                        <div className="flex gap-2">
+                            <input
+                                id="resume-id"
+                                type="text"
+                                value={resumePaymentId}
+                                onChange={(e) => setResumePaymentId(e.target.value)}
+                                placeholder="Payment ID"
+                                className="h-11 flex-1 rounded-xl border border-gray-300 bg-white px-3.5 text-sm focus:border-[#014751] focus:outline-none focus:ring-4 focus:ring-[#014751]/10"
+                            />
+                            <button
+                                onClick={handleResumeCheck}
+                                disabled={isResuming || !resumePaymentId.trim()}
+                                aria-label="Open report"
+                                className="h-11 w-11 shrink-0 rounded-xl bg-[#014751] text-white flex items-center justify-center hover:bg-[#013b43] transition-colors disabled:opacity-50"
+                            >
+                                {isResuming ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" /> : <LuArrowRight className="h-4 w-4" />}
+                            </button>
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <main className="max-w-7xl mx-auto px-4 md:px-6 py-4 md:py-6 font-bold">
+            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
 
-                {/* Status Bar */}
                 {savedPaymentId && (
-                    <div className="mb-6 p-0.5 bg-gradient-to-r from-[#014751] to-[#015d69] rounded-2xl max-w-5xl mx-auto w-full">
-                        <div className="bg-white/95 rounded-xl md:rounded-[0.9rem] px-4 md:px-5 py-2 flex flex-col md:flex-row items-center justify-between gap-3 md:gap-4">
-                            <div className="flex items-center gap-3 w-full md:w-auto overflow-hidden">
-                                <div className="w-8 h-8 rounded-lg bg-[#014751]/5 flex items-center justify-center text-[#014751] shrink-0">
-                                    <LuFileCheck className="w-4 h-4" />
-                                </div>
-                                <div className="flex items-center gap-2 bg-[#014751]/5 px-2 py-1 rounded-md border border-[#014751]/10 min-w-0">
-                                    <code className="text-[10px] md:text-xs font-black text-[#014751] tracking-wider truncate">{savedPaymentId}</code>
-                                    <button
-                                        onClick={() => {
-                                            navigator.clipboard.writeText(savedPaymentId);
-                                            if (!toastConfig.isOpen) showToast("Payment ID copied to clipboard");
-                                        }}
-                                        className="p-1 hover:bg-white rounded text-[#014751]/60 hover:text-[#014751] transition-all shrink-0"
-                                        title="Copy Payment ID"
-                                    >
-                                        <LuCopy className="w-3 h-3" />
-                                    </button>
-                                </div>
-                            </div>
-                            {usageInfo && (
-                                <div className="flex items-center gap-4 md:gap-5 px-4 md:px-5 py-1.5 bg-gray-50/50 rounded-xl border border-gray-100 w-full md:w-auto justify-center">
-                                    <div className="flex items-baseline gap-1.5">
-                                        <p className="text-[9px] md:text-[10px] font-bold text-gray-400 uppercase">Usage</p>
-                                        <p className="text-[11px] md:text-xs font-black text-gray-700">{(usageInfo.viewCount ?? 0)}/{(usageInfo.totalViews ?? 3)}</p>
-                                    </div>
-                                    <div className="w-[1px] h-3 bg-gray-200" />
-                                    <div className="flex items-baseline gap-1.5">
-                                        <p className="text-[9px] md:text-[10px] font-bold text-gray-400 uppercase">Plan</p>
-                                        <p className="text-[11px] md:text-xs font-black text-[#014751]">{usageInfo.planName || 'Basic'}</p>
-                                    </div>
-                                </div>
-                            )}
+                    <div className="mb-8 flex flex-col gap-3 rounded-2xl border border-[#014751]/15 bg-[#014751]/5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex items-center gap-3 min-w-0">
+                            <LuFileCheck className="h-5 w-5 shrink-0 text-[#014751]" />
+                            <span className="text-sm text-gray-600">Your payment ID</span>
+                            <code className="truncate rounded-md bg-white px-2 py-1 text-sm font-semibold text-[#014751]">{savedPaymentId}</code>
+                            <button
+                                onClick={() => {
+                                    navigator.clipboard.writeText(savedPaymentId);
+                                    if (!toastConfig.isOpen) showToast("Payment ID copied");
+                                }}
+                                className="rounded-md p-1.5 text-[#014751]/70 hover:bg-white hover:text-[#014751]"
+                                aria-label="Copy payment ID"
+                            >
+                                <LuCopy className="h-3.5 w-3.5" />
+                            </button>
                         </div>
+                        {usageInfo && (
+                            <div className="flex items-center gap-5 text-sm">
+                                <span className="text-gray-600">Views used <strong className="text-gray-900">{(usageInfo.viewCount ?? 0)}/{(usageInfo.totalViews ?? 3)}</strong></span>
+                                <span className="text-gray-600">Plan <strong className="text-[#014751]">{usageInfo.planName || 'Basic'}</strong></span>
+                            </div>
+                        )}
                     </div>
                 )}
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
 
-                    {/* LEFT PANEL */}
+                    {/* Form */}
                     <motion.div
                         variants={containerVariants}
                         initial="hidden"
                         animate="visible"
-                        className="lg:col-span-5 space-y-8"
+                        className="lg:col-span-5 space-y-5"
                     >
-                        {/* Identify */}
-                        <div className="bg-white rounded-3xl md:rounded-[2.5rem] border border-gray-100 p-4 md:p-6">
-                            <div className="flex items-center gap-4 mb-6">
-                                <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl md:rounded-2xl bg-[#014751] text-white flex items-center justify-center">
-                                    <LuGraduationCap className="w-5 h-5 md:w-6 md:h-6" />
-                                </div>
-                                <h2 className="text-lg md:text-xl font-extrabold tracking-tight">Academic Identity</h2>
+                        <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+                            <div className="mb-5 flex items-center gap-3">
+                                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#014751] text-sm font-bold text-white">1</span>
+                                <h2 className="text-lg font-bold">Your exams</h2>
                             </div>
                             <div className="space-y-4">
                                 <div>
-                                    <InputLabel>Exam Body</InputLabel>
+                                    <InputLabel>O&apos;Level exam(s) you sat</InputLabel>
                                     <div className="grid grid-cols-4 gap-2">
-                                        {['WAEC', 'NECO', 'NABTEB', 'GCE'].map(t => (
-                                            <button
-                                                key={t}
-                                                onClick={() => toggleExam(t)}
-                                                className={`py-3 rounded-xl text-[10px] font-black transition-all ${selectedExams.includes(t) ? 'bg-[#014751] text-white' : 'bg-gray-50 text-gray-400'}`}
-                                            >
-                                                {t}
-                                            </button>
-                                        ))}
+                                        {['WAEC', 'NECO', 'NABTEB', 'GCE'].map(t => {
+                                            const on = selectedExams.includes(t);
+                                            return (
+                                                <button
+                                                    key={t}
+                                                    onClick={() => toggleExam(t)}
+                                                    aria-pressed={on}
+                                                    className={`h-11 rounded-xl text-sm font-semibold transition-colors ${on ? 'bg-[#014751] text-white' : 'border border-gray-300 bg-white text-gray-600 hover:border-gray-400'}`}
+                                                >
+                                                    {t}
+                                                </button>
+                                            );
+                                        })}
                                     </div>
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
-                                        <InputLabel>JAMB Score</InputLabel>
+                                        <InputLabel>JAMB score</InputLabel>
                                         <input
                                             type="number"
                                             id="jambScore"
                                             name="jambScore"
+                                            inputMode="numeric"
+                                            min={0}
+                                            max={400}
                                             value={jambScore}
                                             onChange={e => updateJambScore(e.target.value === '' ? '' : Number(e.target.value))}
-                                            className="w-full bg-gray-50 px-4 py-3 rounded-xl font-black text-[#014751] outline-none text-sm"
-                                            placeholder="000"
+                                            className="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-base font-semibold text-gray-900 focus:border-[#014751] focus:outline-none focus:ring-4 focus:ring-[#014751]/10"
+                                            placeholder="e.g. 245"
                                         />
+                                        <p className="mt-1 text-xs text-gray-500">Out of 400</p>
                                     </div>
                                     <div>
                                         <InputLabel>Email</InputLabel>
-                                        <input type="email" value={userEmail} onChange={e => setUserEmail(e.target.value)} className="w-full bg-gray-50 px-4 py-3 rounded-xl text-sm font-semibold outline-none" placeholder="Email" />
+                                        <input
+                                            type="email"
+                                            value={userEmail}
+                                            onChange={e => setUserEmail(e.target.value)}
+                                            className="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-sm text-gray-900 focus:border-[#014751] focus:outline-none focus:ring-4 focus:ring-[#014751]/10"
+                                            placeholder="you@example.com"
+                                        />
+                                        <p className="mt-1 text-xs text-gray-500">We send your report here</p>
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </section>
 
-                        {/* Subject Matrix */}
-                        <div className="bg-white rounded-3xl md:rounded-[2.5rem] border border-gray-100 p-4 md:p-6">
-                            <div className="mb-6">
-                                <h2 className="text-lg md:text-xl font-extrabold">Subject Matrix</h2>
+                        <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+                            <div className="mb-5 flex items-center gap-3">
+                                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#014751] text-sm font-bold text-white">2</span>
+                                <h2 className="text-lg font-bold">Your subjects</h2>
                             </div>
-                            <div className="space-y-4">
+                            <div className="space-y-5">
                                 <div>
-                                    <InputLabel>UTME (4 Subjects)</InputLabel>
+                                    <InputLabel>JAMB (UTME) subjects</InputLabel>
                                     <div className="grid grid-cols-2 gap-2">
                                         {utmeSubjects.map((s, i) => {
                                             const otherSelected = utmeSubjects.filter((subj, idx) => idx !== i && subj);
                                             const availableSubjects = subjectsList.filter(opt => !otherSelected.includes(opt));
-
                                             return (
                                                 <Select
                                                     key={i}
                                                     value={s}
                                                     onChange={v => updateUtmeSubject(i, v)}
                                                     options={availableSubjects}
-                                                    placeholder={i === 0 ? 'English' : 'Subject'}
+                                                    placeholder={i === 0 ? 'English' : `Subject ${i + 1}`}
                                                 />
                                             );
                                         })}
                                     </div>
                                 </div>
-                                <div className="h-px bg-gray-100" />
-                                <div>
-                                    <div className="flex items-center justify-between mb-2">
-                                        <InputLabel>O&apos;Level Credits</InputLabel>
-                                        <button onClick={addSubject} className="flex items-center gap-1 text-[10px] font-black uppercase text-[#014751] hover:bg-[#014751]/5 px-2 py-1 rounded-lg transition-colors">
-                                            <LuPlus className="w-3 h-3" /> Add Subject
+                                <div className="border-t border-gray-100 pt-5">
+                                    <div className="mb-1.5 flex items-center justify-between">
+                                        <InputLabel>O&apos;Level results</InputLabel>
+                                        <button onClick={addSubject} className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-semibold text-[#014751] hover:bg-[#014751]/5 transition-colors">
+                                            <LuPlus className="h-3 w-3" /> Add subject
                                         </button>
                                     </div>
-                                    <div className="space-y-3">
-                                        {subjects.map((s, i) => {
-                                            // Filter out subjects already selected in other rows
+                                    <div className="space-y-2">
+                                        {subjects.map((s) => {
                                             const otherSelected = subjects
                                                 .filter(subj => subj.id !== s.id && subj.name)
                                                 .map(subj => subj.name);
-
-                                            const availableOptions = subjectsList.filter(opt =>
-                                                !otherSelected.includes(opt)
-                                            );
-
+                                            const availableOptions = subjectsList.filter(opt => !otherSelected.includes(opt));
                                             return (
-                                                <div key={s.id} className="flex gap-2 items-center">
+                                                <div key={s.id} className="flex items-center gap-2">
                                                     <div className="flex-1">
                                                         <Select
                                                             value={s.name}
@@ -1397,8 +1386,8 @@ export default function AdmissionChecker() {
                                                         />
                                                     </div>
                                                     <GradeSelect value={s.grade} onChange={v => updateSubject(s.id, 'grade', v)} />
-                                                    <button onClick={() => removeSubject(s.id)} className="text-gray-300 hover:text-red-500">
-                                                        <LuTrash2 className="w-4 h-4" />
+                                                    <button onClick={() => removeSubject(s.id)} aria-label="Remove subject" className="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-500">
+                                                        <LuTrash2 className="h-4 w-4" />
                                                     </button>
                                                 </div>
                                             );
@@ -1406,56 +1395,67 @@ export default function AdmissionChecker() {
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </section>
 
-                        {/* Strategic Target */}
-                        <div className="bg-white rounded-3xl md:rounded-[2.5rem] border border-gray-100 p-4 md:p-6">
-                            <h2 className="text-lg md:text-xl font-extrabold mb-6">Strategic Target</h2>
+                        <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+                            <div className="mb-5 flex items-center gap-3">
+                                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#014751] text-sm font-bold text-white">3</span>
+                                <h2 className="text-lg font-bold">Where you want to go</h2>
+                            </div>
                             <div className="space-y-4">
                                 <div>
-                                    <InputLabel>Institution</InputLabel>
+                                    <InputLabel>University (optional)</InputLabel>
                                     <SearchableSelect
                                         value={targetUniName}
                                         onChange={v => { setTargetUniName(v); const i = institutions.find(inst => inst.name === v); setSelectedInstitutionId(i?.id || ''); setTargetCourseName(''); setTargetDepartmentId(''); setResults([]); setPreviewData(null); }}
                                         options={institutions.map(i => i.name)}
-                                        placeholder="All Universities"
+                                        placeholder="All universities"
                                         icon={LuSchool}
                                     />
                                 </div>
                                 <div>
-                                    <InputLabel>Preferred Course</InputLabel>
+                                    <InputLabel>Course</InputLabel>
                                     <SearchableSelect
                                         value={targetCourseName}
                                         onChange={v => { setTargetCourseName(v); if (selectedInstitutionId) { const dept = filteredDepartments.find(d => d.name === v); setTargetDepartmentId(dept?.id || ''); } else { setTargetDepartmentId(''); } setResults([]); setPreviewData(null); }}
                                         options={selectedInstitutionId ? filteredDepartments.map(d => d.name) : globalCourses}
-                                        placeholder="Select Course"
+                                        placeholder="Choose a course"
                                         icon={LuBookOpen}
                                     />
                                 </div>
 
                                 {courseRequirements?.found && courseRequirements.requirements?.[0] && (
-                                    <div className="p-4 bg-[#014751]/5 rounded-2xl border border-[#014751]/10">
-                                        <div className="flex items-center gap-2 mb-3"><LuInfo className="w-4 h-4 text-[#014751]" /><span className="text-[10px] font-black uppercase text-[#014751]">Requirements</span></div>
-                                        <div className="text-[11px] font-bold text-gray-600">
-                                            UTME: {(courseRequirements.requirements[0].jamb?.compulsory || []).join(', ')} + {(courseRequirements.requirements[0].jamb?.groups?.length || 0)} Elective Groups
-                                        </div>
+                                    <div className="flex gap-3 rounded-xl border border-[#014751]/15 bg-[#014751]/5 p-4 text-sm text-gray-700">
+                                        <LuInfo className="mt-0.5 h-4 w-4 shrink-0 text-[#014751]" />
+                                        <p>
+                                            <span className="font-semibold text-gray-900">JAMB subjects for this course: </span>
+                                            {(courseRequirements.requirements[0].jamb?.compulsory || []).join(', ')}
+                                            {(courseRequirements.requirements[0].jamb?.groups?.length || 0) > 0 && ` plus ${courseRequirements.requirements[0].jamb.groups.length} more from the options`}
+                                        </p>
                                     </div>
                                 )}
 
-                                <button onClick={checkAdmission} disabled={isChecking || !jambScore || !targetCourseName} className="w-full py-4 rounded-xl md:rounded-2xl bg-[#014751] text-white font-black uppercase text-xs md:text-sm tracking-widest flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50">
-                                    {isChecking ? <LuActivity className="animate-spin text-lg" /> : <>Run Analysis <LuArrowRight className="text-lg" /></>}
+                                <button
+                                    onClick={checkAdmission}
+                                    disabled={isChecking || !jambScore || !targetCourseName}
+                                    className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#014751] text-base font-semibold text-white hover:bg-[#013b43] transition-colors disabled:opacity-50"
+                                >
+                                    {isChecking ? <LuActivity className="animate-spin" /> : <>Check my chances <LuArrowRight /></>}
                                 </button>
+                                {(!jambScore || !targetCourseName) && (
+                                    <p className="text-center text-xs text-gray-500">Enter your JAMB score and pick a course to continue.</p>
+                                )}
                             </div>
-                        </div>
+                        </section>
                     </motion.div>
 
-                    {/* RIGHT PANEL */}
+                    {/* Results */}
                     <div className="lg:col-span-7">
                         {!results && !previewData && (
-                            <div className="h-[300px] md:h-[500px] bg-gray-50/50 rounded-3xl md:rounded-[3rem] border-2 border-dashed border-gray-200 flex flex-col items-center justify-center text-center p-6 md:p-12">
-                                <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-white flex items-center justify-center text-gray-200 mb-6 border border-gray-100"><LuChartBar className="w-6 h-6 md:w-8 md:h-8" /></div>
-                                <h3 className="text-lg md:text-xl font-black text-gray-800 mb-2">Ready for analysis</h3>
-                                <p className="text-xs md:text-sm font-medium text-gray-400">Complete your profile to generate your report.</p>
+                            <div className="flex min-h-[300px] flex-col items-center justify-center rounded-3xl border-2 border-dashed border-gray-200 bg-gray-50/60 p-8 text-center md:min-h-[520px]">
+                                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-[#014751] ring-1 ring-gray-200"><LuChartBar className="h-6 w-6" /></div>
+                                <h3 className="text-xl font-bold text-gray-900">Your results will show here</h3>
+                                <p className="mt-2 max-w-sm text-sm text-gray-600">Fill in the three steps on the left, then tap &ldquo;Check my chances&rdquo;.</p>
                             </div>
                         )}
 

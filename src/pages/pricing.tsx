@@ -255,149 +255,153 @@ export default function Pricing() {
 
         <Navbar />
 
-        {/* Pricing Header */}
-        <section className="pt-32 pb-20 text-center px-4">
-          <motion.div variants={fadeInUp} className="max-w-4xl mx-auto mb-12">
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Our pricing</h1>
+        {/* Header */}
+        <section className="pt-32 sm:pt-40 pb-20 px-4">
+          <motion.div variants={fadeInUp} className="max-w-3xl mx-auto text-center">
+            <p className="text-sm font-semibold text-[#014751] mb-3">Pricing</p>
+            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-gray-900">Simple plans for every learner</h1>
+            <p className="mt-4 text-lg text-gray-600">
+              Start free. Upgrade when you need more practice, more subjects or more tools.
+            </p>
+          </motion.div>
+
+          <div className="mt-10 flex flex-col items-center gap-4">
+            {/* Who is it for */}
+            <div role="tablist" aria-label="Choose a plan type" className="flex max-w-full flex-wrap justify-center gap-1 rounded-2xl bg-gray-100 p-1.5">
+              {(["secondary", "tertiary", "nysc", "school", "admission"] as SchoolType[]).map((type) => {
+                const available =
+                  type === "school" ? hasSchoolPlans :
+                    type === "admission" ? hasAdmissionPlans :
+                      type === "secondary" ? hasSecondaryPlans :
+                        type === "nysc" ? hasNyscPlans :
+                          hasTertiaryPlans;
+                if (!available) return null;
+                const on = schoolType === type;
+                return (
+                  <button
+                    key={type}
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => setSchoolType(type)}
+                    className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${on ? "bg-white text-[#014751] shadow-sm" : "text-gray-500 hover:text-gray-900"}`}
+                  >
+                    {type === "admission" ? "Admission checker" : type === "school" ? "Schools" : type === "secondary" ? "Secondary" : type === "nysc" ? "NYSC" : "University"}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Billing */}
             {schoolType !== "admission" && schoolType !== "nysc" && (
-              <p className="text-gray-500 font-medium text-sm md:text-base">
-                Free 7-day trial, no credit card required
-              </p>
+              <div className="flex items-center gap-3 text-sm">
+                <span className={!isYearly ? "font-semibold text-gray-900" : "text-gray-500"}>Monthly</span>
+                <button
+                  role="switch"
+                  aria-checked={isYearly}
+                  aria-label="Bill yearly"
+                  onClick={() => setIsYearly(!isYearly)}
+                  className={`relative h-6 w-11 rounded-full transition-colors ${isYearly ? "bg-[#014751]" : "bg-gray-300"}`}
+                >
+                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${isYearly ? "left-[22px]" : "left-0.5"}`} />
+                </button>
+                <span className={isYearly ? "font-semibold text-gray-900" : "text-gray-500"}>Yearly</span>
+              </div>
             )}
+          </div>
 
-            <div className="mt-8 flex flex-col items-center gap-6">
-              {/* Billing Toggle */}
-              {schoolType !== "admission" && schoolType !== "nysc" && (
-                <div className="bg-gray-100 p-1.5 rounded-full inline-flex items-center relative">
-                  <div className="relative z-10 grid grid-cols-2 gap-2">
-                    <button
-                      onClick={() => setIsYearly(false)}
-                      className={`px-6 py-2 rounded-full text-xs font-bold transition-all ${!isYearly ? 'bg-gray-900 text-white shadow-md' : 'text-gray-500 hover:text-gray-900'}`}
-                    >
-                      Monthly
-                    </button>
-                    <button
-                      onClick={() => setIsYearly(true)}
-                      className={`px-6 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 ${isYearly ? 'bg-gray-900 text-white shadow-md' : 'text-gray-500 hover:text-gray-900'}`}
-                    >
-                      Yearly <span className={`text-[9px] px-1.5 py-0.5 rounded-full ${isYearly ? 'bg-white/20 text-white' : 'bg-green-100 text-green-700'}`}>Save 20%</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* School Type Toggle */}
-              <div className="flex items-center justify-center flex-wrap gap-2 bg-white p-1.5 rounded-2xl border border-gray-200 shadow-sm">
-                {(["secondary", "tertiary", "nysc", "school", "admission"] as SchoolType[]).map((type) => {
-                  const available =
-                    type === "school" ? hasSchoolPlans :
-                      type === "admission" ? hasAdmissionPlans :
-                        type === "secondary" ? hasSecondaryPlans :
-                          type === "nysc" ? hasNyscPlans :
-                            hasTertiaryPlans;
-                  if (!available) return null;
+          {/* Plans */}
+          <div className="mx-auto mt-12 max-w-7xl sm:px-2">
+            {loading ? (
+              <div className="grid gap-5 md:grid-cols-3">
+                {[0, 1, 2].map(i => <div key={i} className="h-[460px] animate-pulse rounded-3xl bg-gray-100" />)}
+              </div>
+            ) : error && allPlans.length === 0 ? (
+              <div className="rounded-3xl border-2 border-dashed border-gray-200 py-16 text-center text-gray-500">
+                We couldn&apos;t load the plans right now. Please refresh the page.
+              </div>
+            ) : allPlans.length === 0 ? (
+              <div className="rounded-3xl border-2 border-dashed border-gray-200 py-16 text-center text-gray-500">
+                No plans for this option yet.
+              </div>
+            ) : (
+              <div className={`grid gap-5 ${allPlans.length === 1 ? "max-w-md mx-auto" : allPlans.length === 2 ? "md:grid-cols-2 max-w-4xl mx-auto" : "md:grid-cols-2 lg:grid-cols-3"}`}>
+                {allPlans.map((plan) => {
+                  const highlight = plan.isRecommended || plan.isPopular;
                   return (
-                    <button
-                      key={type}
-                      onClick={() => setSchoolType(type)}
-                      className={`px-5 py-2.5 rounded-xl text-xs font-bold uppercase transition-all duration-200 ${schoolType === type ? "bg-[#014751] text-white shadow-lg shadow-[#014751]/20" : "text-gray-400 hover:text-gray-900 hover:bg-gray-50"}`}
+                    <div
+                      key={plan.id}
+                      className={`relative flex flex-col rounded-3xl p-7 sm:p-8 text-left ${highlight
+                        ? "bg-[#012a30] text-white shadow-2xl ring-1 ring-[#012a30]"
+                        : "bg-white ring-1 ring-gray-200"}`}
                     >
-                      {type === "admission" ? "Admission Checker" : type === "school" ? "School" : type === "secondary" ? "Secondary" : type === "nysc" ? "NYSC" : "Tertiary"}
-                    </button>
+                      {highlight && (
+                        <span className="absolute -top-3 left-7 rounded-full bg-[#AFF8C8] px-3 py-1 text-xs font-semibold text-[#012a30]">
+                          {plan.isRecommended ? "Recommended" : "Most popular"}
+                        </span>
+                      )}
+                      <h3 className="text-lg font-bold">{plan.name}</h3>
+                      <p className={`mt-1.5 min-h-[40px] text-sm ${highlight ? "text-white/70" : "text-gray-500"}`}>{plan.description}</p>
+
+                      <div className="mt-6 flex items-baseline gap-2">
+                        <span className="text-4xl font-bold tracking-tight">{plan.price === 0 ? "Free" : formatPrice(plan.price)}</span>
+                        {schoolType !== "admission" && plan.price > 0 && (
+                          <span className={`text-sm ${highlight ? "text-white/60" : "text-gray-500"}`}>
+                            / {(schoolType === "nysc" || isYearly) ? "year" : "month"}
+                          </span>
+                        )}
+                      </div>
+                      <p className={`mt-2 text-sm ${highlight ? "text-white/70" : "text-gray-600"}`}>
+                        {plan.usageLimit
+                          ? `${plan.usageLimit} ${schoolType === "admission" ? "checks" : "users"}`
+                          : (plan.hasUnlimitedAccess ? "Unlimited access" : "Standard access")}
+                      </p>
+
+                      <button
+                        onClick={() => {
+                          if (schoolType === "admission") {
+                            router.push("/admission-checker");
+                          } else if (schoolType === "secondary" || schoolType === "tertiary" || schoolType === "nysc") {
+                            window.location.href = "https://student.portal.sabidub.com";
+                          } else {
+                            window.location.href = "https://portal.sabidub.com/auth/school/signin";
+                          }
+                        }}
+                        className={`mt-6 w-full rounded-xl py-3 text-sm font-semibold transition-colors ${highlight
+                          ? "bg-[#AFF8C8] text-[#012a30] hover:bg-white"
+                          : "bg-[#014751] text-white hover:bg-[#013b43]"}`}
+                      >
+                        {schoolType === "admission" ? "Check my chances" : schoolType === "school" ? "Get started as a school" : "Get started"}
+                      </button>
+
+                      {(plan.features || []).length > 0 && (
+                        <ul className={`mt-7 space-y-3 border-t pt-6 ${highlight ? "border-white/10" : "border-gray-100"}`}>
+                          {(plan.features || []).map((feature, idx) => (
+                            <li key={idx} className="flex items-start gap-3 text-sm">
+                              <LuCheck className={`mt-0.5 h-4 w-4 shrink-0 ${highlight ? "text-[#AFF8C8]" : "text-[#014751]"}`} />
+                              <span className={highlight ? "text-white/85" : "text-gray-700"}>
+                                {typeof feature === "string" ? feature : feature.name}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
                   );
                 })}
               </div>
-            </div>
-          </motion.div>
+            )}
 
-          {/* Pricing Plans Table */}
-          <div className={`mx-auto px-4 sm:px-6 ${schoolType === "nysc" ? "max-w-[900px]" : "max-w-7xl"}`}>
-            <div className="bg-white border border-gray-100 shadow-[0_30px_60px_rgba(0,0,0,0.05)] rounded-2xl overflow-hidden flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x divide-gray-100 text-left">
-              {loading ? (
-                <div className="w-full py-20 text-center"><div className="animate-pulse">Loading plans...</div></div>
-              ) : allPlans.length > 0 ? (
-                allPlans.slice(0, 3).map((plan, index) => (
-                  <div key={plan.id} className="flex-1 p-8 lg:p-10 flex flex-col hover:bg-gray-50/50 transition-colors">
-                    <div className="mb-6">
-                      <h3 className="font-bold text-xl text-gray-900 mb-2">{plan.name}</h3>
-                      <p className="text-sm text-gray-500 font-medium min-h-[40px]">{plan.description}</p>
-                    </div>
-
-                    <div className="mb-8">
-                      <div className="flex items-baseline">
-                        <span className="text-4xl lg:text-5xl font-bold text-gray-900">
-                          {formatPrice(plan.price)}
-                        </span>
-                        {schoolType !== "admission" && (
-                          <div className="flex flex-col ml-3">
-                            <span className="text-xs text-gray-400 font-bold uppercase tracking-wider">
-                              billed {(schoolType === "nysc" || isYearly) ? 'yearly' : 'monthly'}
-                            </span>
-                            {schoolType !== "nysc" && isYearly && (
-                              <span className="text-[11px] text-green-600 font-bold">
-                                (Save {formatPrice(plan.price * 0.25)})
-                              </span>
-                            )}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Additional Fields */}
-                      <div className="mt-4 space-y-2">
-                        <div className="flex items-center gap-2 text-xs font-bold text-gray-600">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#014751]"></span>
-                          {plan.usageLimit 
-                            ? `${plan.usageLimit} ${schoolType === "admission" ? "Credits Limit" : "Users Limit"}` 
-                            : (plan.hasUnlimitedAccess ? "Unlimited Access" : "Standard Access")}
-                        </div>
-                        {plan.isRecommended && (
-                          <div className="inline-block px-2 py-1 bg-[#014751]/10 text-[#014751] text-[10px] font-bold uppercase rounded-md">
-                            Recommended
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={() => {
-                        if (schoolType === "admission") {
-                          router.push("/admission-checker");
-                        } else if (schoolType === "secondary" || schoolType === "tertiary" || schoolType === "nysc") {
-                          window.location.href = "https://student.portal.sabidub.com";
-                        } else {
-                          window.location.href = "https://portal.sabidub.com/auth/school/signin";
-                        }
-                      }}
-                      className="w-full py-4 bg-[#014751] hover:bg-[#013b43] text-white rounded-xl text-xs font-bold uppercase transition-all shadow-lg shadow-[#014751]/10 mb-8 active:scale-95"
-                    >
-                      Get started
-                    </button>
-
-                    <div className="space-y-4 flex-1">
-                      <ul className="space-y-4">
-                        {(plan.features || []).map((feature, idx) => (
-                          <li key={idx} className="flex items-start gap-3">
-                            <LuCheck className="w-5 h-5 text-gray-900 shrink-0" strokeWidth={2.5} />
-                            <span className="text-sm text-gray-600 font-medium">
-                              {typeof feature === 'string' ? feature : feature.name}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="w-full py-20 text-center text-gray-500">No plans available for this selection.</div>
-              )}
-            </div>
+            <p className="mt-8 text-center text-sm text-gray-500">
+              Prices are in Naira. Questions about a plan?{" "}
+              <a href="mailto:support@sabidub.com" className="font-semibold text-[#014751] hover:underline">Email support@sabidub.com</a>
+            </p>
 
             {/* Comparison Tool */}
             {allPlans.length > 1 && (
               <div className="mt-16 md:mt-24">
                 <div className="text-center mb-10">
-                  <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">Comparison</h2>
-                  <p className="text-gray-500 text-sm">Select two plans to see a detailed side-by-side breakdown</p>
+                  <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">Compare two plans</h2>
+                  <p className="text-gray-500 text-sm">Pick two plans to see what each one includes.</p>
                 </div>
 
                 {/* Dropdowns */}
@@ -450,9 +454,6 @@ export default function Pricing() {
                         <div className="flex-1 p-4 sm:p-6 flex flex-col items-center justify-center text-center">
                           <span className="text-sm sm:text-lg font-bold leading-tight">{comparisonResult.plan1Name}</span>
                           <span className="text-white/60 text-[10px] sm:text-xs mt-1 uppercase font-bold tracking-wider">{formatPrice(comparisonResult.plan1Price)} / {(schoolType === "nysc" || isYearly) ? 'yr' : 'mo'}</span>
-                          {isYearly && schoolType !== "admission" && schoolType !== "nysc" && (
-                            <span className="text-[9px] text-[#AFF8C8] font-bold">(Save {formatPrice(comparisonResult.plan1Price * 0.25)})</span>
-                          )}
                           <span className="text-[9px] text-white/30 mt-1">{comparisonResult.plan1TotalFeatures} features</span>
                         </div>
                         {/* Price diff — compact on mobile */}
@@ -471,9 +472,6 @@ export default function Pricing() {
                         <div className="flex-1 p-4 sm:p-6 flex flex-col items-center justify-center text-center">
                           <span className="text-sm sm:text-lg font-bold leading-tight">{comparisonResult.plan2Name}</span>
                           <span className="text-white/60 text-[10px] sm:text-xs mt-1 uppercase font-bold tracking-wider">{formatPrice(comparisonResult.plan2Price)} / {(schoolType === "nysc" || isYearly) ? 'yr' : 'mo'}</span>
-                          {isYearly && schoolType !== "admission" && schoolType !== "nysc" && (
-                            <span className="text-[9px] text-[#AFF8C8] font-bold">(Save {formatPrice(comparisonResult.plan2Price * 0.25)})</span>
-                          )}
                           <span className="text-[9px] text-white/30 mt-1">{comparisonResult.plan2TotalFeatures} features</span>
                         </div>
                       </div>

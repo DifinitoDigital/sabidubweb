@@ -199,204 +199,181 @@ export default function NyscHub() {
   // Slice paginated items
   const paginatedDirectory = filteredDirectory.slice(0, visibleCount);
 
+  const serving = yearbookList.filter(i => i.serviceStatus === "Serving").length;
+  const served = yearbookList.filter(i => i.serviceStatus === "Served").length;
+  const faces = yearbookList.filter(i => i.avatarUrl && i.avatarUrl !== DEFAULT_AVATAR).slice(0, 5);
+  const currentYear = new Date().getFullYear();
+  const hasFilters = filterYear !== "All" || filterBatch !== "All" || filterStream !== "All" || filterStatus !== "All" || searchQuery !== "";
+  const clearFilters = () => {
+    setFilterYear("All");
+    setFilterBatch("All");
+    setFilterStream("All");
+    setFilterStatus("All");
+    setSearchQuery("");
+    setVisibleCount(20);
+  };
+  const selectClass = "h-11 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 focus:border-[#014751] focus:outline-none focus:ring-2 focus:ring-[#014751]/15";
+
   return (
     <>
       <Head>
-        <title>Served & Serving Corp Members Yearbook</title>
+        <title>NYSC Yearbook | Served and serving corps members | SabiDub</title>
         <meta
           name="description"
-          content="Browse the directory of served and currently serving corp members. Filter by stream, status, or year, and generate your digital yearbook passport."
+          content="Browse the yearbook of served and serving NYSC corps members. Create your free digital yearbook card and connect with corpers across Nigeria."
         />
       </Head>
 
       <Navbar />
 
-      <div className="bg-[#FCFDFD] text-gray-900 min-h-screen pt-24 pb-12 overflow-x-hidden">
-
-        {/* Flat Minimalist Hero Section */}
-        <section className="pt-16 sm:pt-36 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center border-b border-gray-150">
-          <span className="bg-[#01353D]/5 text-[#01353D] px-3.5 py-1.5 rounded-md text-[10px] font-black uppercase tracking-widest inline-flex items-center gap-1.5 mb-4">
-            <FaStar className="text-yellow-500" /> COMMUNITY PORTAL
-          </span>
-
-          <h1 className="text-3xl sm:text-5xl font-black text-gray-950 tracking-tight leading-tight max-w-4xl mx-auto mb-4">
-            Served & Serving Corp Members Yearbook
-          </h1>
-
-          <p className="text-sm text-gray-600 max-w-2xl mx-auto mb-8 leading-relaxed">
-            Welcome to the open NYSC directory! Connect with fellow corp members, document your primary assignment (PPA), and publish your yearbook profile card.
-          </p>
-
-          <div className="flex flex-wrap justify-center gap-3">
-            <button
-              onClick={() => router.push('/nysc/create')}
-              className="bg-[#01353D] text-white px-6 py-3.5 rounded-lg text-xs font-bold hover:bg-[#024a54] transition-colors shadow-sm"
-            >
-              Join Digital Yearbook
-            </button>
-            <a
-              href="#directory-section"
-              className="bg-white text-gray-700 border border-gray-200 px-6 py-3.5 rounded-lg text-xs font-bold hover:bg-gray-50 transition-colors"
-            >
-              Browse Directory ({filteredDirectory.length})
-            </a>
+      <main className="min-h-screen bg-white text-gray-900">
+        {/* Hero */}
+        <section className="relative overflow-hidden bg-[#012a30] pt-32 sm:pt-40 pb-16 sm:pb-20 text-white">
+          <div className="absolute inset-0 opacity-20">
+            <img src="/images/digital-nysc.jpg" alt="" className="h-full w-full object-cover" />
           </div>
-        </section>
+          <div className="absolute inset-0 bg-gradient-to-r from-[#012a30] via-[#012a30]/90 to-[#012a30]/60" />
 
-        {/* 1. DIRECTORY LIST SECTION */}
-        <div id="directory-section" className="max-w-7xl mx-auto px-3 sm:px-8 lg:px-12 mt-12 space-y-6">
-
-          {/* Filter Panel */}
-          <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
-            <div className="flex flex-col lg:flex-row gap-4 items-center justify-between border-b border-gray-100 pb-4 mb-4">
-              <div className="text-left w-full lg:w-auto">
-                <h3 className="text-base font-black text-[#01353D] flex items-center gap-2">
-                  🎓 NYSC Directory & Yearbook
-                </h3>
-                <p className="text-[11px] text-gray-500">Search and filter active and past corp members.</p>
-              </div>
-
-              {/* ── Total Corp Members Bold Counter Block ── */}
-              <div className="flex items-center justify-between gap-6 bg-[#01353D]/5 border border-[#01353D]/10 rounded-2xl px-5 py-3 w-full lg:w-auto shadow-sm">
-                <div className="text-left">
-                  <span className="block text-[8px] font-black text-[#01353D] uppercase tracking-widest leading-none mb-1">Total Corps Members</span>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-3xl sm:text-4xl font-black text-[#01353D] tracking-tight leading-none">
-                      {yearbookList.length}
-                    </span>
-                    <span className="text-[9px] font-black text-emerald-600 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded uppercase tracking-wider">Live</span>
-                  </div>
-                </div>
-                <div className="w-10 h-10 rounded-xl bg-[#01353D] flex items-center justify-center text-white text-base shadow-sm shadow-[#01353D]/20">
-                  <FaUsers />
-                </div>
-              </div>
-
-              {/* Search input */}
-              <div className="relative w-full lg:w-80">
-                <FaSearch className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-gray-400 text-xs" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="Search by name, tribe, PPA..."
-                  className="w-full pl-9 pr-4 py-2.5 bg-gray-55 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#01353D] transition-all"
-                />
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-[1.1fr_0.9fr] gap-12 items-center">
+            <div>
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-sm text-white/80">
+                <FaStar className="text-yellow-400" /> NYSC yearbook
+              </p>
+              <h1 className="mt-5 text-4xl sm:text-5xl font-bold tracking-tight leading-[1.1]">
+                Your service year, remembered
+              </h1>
+              <p className="mt-5 max-w-xl text-lg text-white/75 leading-relaxed">
+                Create your digital yearbook card, share your PPA and platoon, and find corps members who served with you.
+                It&apos;s free, and we&apos;ll set up your SabiDub account at the same time.
+              </p>
+              <div className="mt-8 flex flex-col sm:flex-row gap-3">
+                <button
+                  onClick={() => router.push("/nysc/create")}
+                  className="inline-flex items-center justify-center rounded-lg bg-[#AFF8C8] px-6 py-3.5 font-semibold text-[#012a30] hover:bg-white transition-colors"
+                >
+                  {savedPassport ? "Update my yearbook card" : "Create my yearbook card"}
+                </button>
+                <a
+                  href="#directory-section"
+                  className="inline-flex items-center justify-center rounded-lg border border-white/25 px-6 py-3.5 font-semibold text-white hover:bg-white/10 transition-colors"
+                >
+                  Browse the yearbook
+                </a>
               </div>
             </div>
 
-            {/* Minimal Filters */}
-            <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
-              <select
-                value={filterYear}
-                onChange={e => {
-                  setFilterYear(e.target.value);
-                  setVisibleCount(20); // Reset visible count on filter change
-                }}
-                className="px-3 py-2 bg-gray-55 border border-gray-200 rounded-lg text-xs font-bold text-gray-700 focus:outline-none"
-              >
-                <option value="All">All Years</option>
-                {Array.from({ length: 2026 - 1973 + 1 }, (_, i) => 2026 - i).map(year => (
+            <div className="rounded-3xl bg-white/[0.06] p-6 sm:p-8 ring-1 ring-white/10 backdrop-blur">
+              <div className="flex -space-x-3">
+                {faces.length > 0 ? faces.map(f => (
+                  <img key={f.id} src={f.avatarUrl} alt="" className="h-12 w-12 rounded-full border-2 border-[#012a30] object-cover object-top" />
+                )) : [0, 1, 2, 3].map(i => (
+                  <div key={i} className="h-12 w-12 rounded-full border-2 border-[#012a30] bg-white/10" />
+                ))}
+              </div>
+              <dl className="mt-6 grid grid-cols-3 gap-4">
+                {[
+                  { label: "Corps members", value: yearbookList.length },
+                  { label: "Serving", value: serving },
+                  { label: "Served", value: served },
+                ].map(s => (
+                  <div key={s.label}>
+                    <dt className="text-xs text-white/60">{s.label}</dt>
+                    <dd className="mt-1 text-2xl sm:text-3xl font-bold tabular-nums">{loadingProfiles ? "â€”" : s.value.toLocaleString()}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section className="border-b border-gray-100 bg-gray-50">
+          <ol className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid gap-6 md:grid-cols-3">
+            {[
+              { t: "Fill in your details", d: "Name, call-up number, state, PPA and platoon. Add a photo if you like." },
+              { t: "Get your yearbook card", d: "Your card appears in the yearbook for other corpers to find." },
+              { t: "Check your email", d: "We send your SabiDub sign-in details so you can update your card any time." },
+            ].map((s, i) => (
+              <li key={s.t} className="flex gap-4">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#014751] text-sm font-bold text-white">{i + 1}</span>
+                <div>
+                  <p className="font-semibold">{s.t}</p>
+                  <p className="mt-1 text-sm text-gray-600">{s.d}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* Directory */}
+        <section id="directory-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 scroll-mt-24">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-6">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">The yearbook</h2>
+              <p className="mt-1 text-gray-600">
+                {loadingProfiles ? "Loading corps membersâ€¦" : `${filteredDirectory.length.toLocaleString()} ${filteredDirectory.length === 1 ? "person" : "people"}${hasFilters ? " match your filters" : ""}`}
+              </p>
+            </div>
+            {hasFilters && (
+              <button onClick={clearFilters} className="self-start text-sm font-semibold text-[#014751] hover:underline sm:self-auto">
+                Clear filters
+              </button>
+            )}
+          </div>
+
+          <div className="sticky top-[72px] z-30 -mx-4 mb-8 border-y border-gray-100 bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-4">
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
+              <label className="relative block">
+                <span className="sr-only">Search</span>
+                <FaSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-400" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={e => { setSearchQuery(e.target.value); setVisibleCount(20); }}
+                  placeholder="Search name, PPA, state or call-up number"
+                  className={`${selectClass} pl-10`}
+                />
+              </label>
+              <select aria-label="Year" value={filterYear} onChange={e => { setFilterYear(e.target.value); setVisibleCount(20); }} className={selectClass}>
+                <option value="All">All years</option>
+                {Array.from({ length: currentYear - 1973 + 1 }, (_, i) => currentYear - i).map(year => (
                   <option key={year} value={year.toString()}>{year}</option>
                 ))}
               </select>
-              <select
-                value={filterBatch}
-                onChange={e => {
-                  setFilterBatch(e.target.value);
-                  setVisibleCount(20);
-                }}
-                className="px-3 py-2 bg-gray-55 border border-gray-200 rounded-lg text-xs font-bold text-gray-700 focus:outline-none"
-              >
-                <option value="All">All Batches</option>
+              <select aria-label="Batch" value={filterBatch} onChange={e => { setFilterBatch(e.target.value); setVisibleCount(20); }} className={selectClass}>
+                <option value="All">All batches</option>
                 <option value="Batch A">Batch A</option>
                 <option value="Batch B">Batch B</option>
                 <option value="Batch C">Batch C</option>
               </select>
-              <select
-                value={filterStream}
-                onChange={e => {
-                  setFilterStream(e.target.value);
-                  setVisibleCount(20);
-                }}
-                className="px-3 py-2 bg-gray-55 border border-gray-200 rounded-lg text-xs font-bold text-gray-700 focus:outline-none"
-              >
-                <option value="All">All Streams</option>
+              <select aria-label="Stream" value={filterStream} onChange={e => { setFilterStream(e.target.value); setVisibleCount(20); }} className={selectClass}>
+                <option value="All">All streams</option>
                 <option value="Stream 1">Stream 1</option>
                 <option value="Stream 2">Stream 2</option>
               </select>
-              <select
-                value={filterStatus}
-                onChange={e => {
-                  setFilterStatus(e.target.value);
-                  setVisibleCount(20);
-                }}
-                className="px-3 py-2 bg-gray-55 border border-gray-200 rounded-lg text-xs font-bold text-gray-700 focus:outline-none"
-              >
-                <option value="All">All Statuses</option>
-                <option value="Serving">Currently Serving</option>
-                <option value="Served">Served (Alumni)</option>
+              <select aria-label="Status" value={filterStatus} onChange={e => { setFilterStatus(e.target.value); setVisibleCount(20); }} className={selectClass}>
+                <option value="All">Serving and served</option>
+                <option value="Serving">Serving now</option>
+                <option value="Served">Served</option>
               </select>
-              <button
-                onClick={() => {
-                  setFilterYear("All");
-                  setFilterBatch("All");
-                  setFilterStream("All");
-                  setFilterStatus("All");
-                  setSearchQuery("");
-                  setVisibleCount(20);
-                }}
-                className="py-2 border border-gray-200 text-gray-500 rounded-lg text-xs font-bold hover:bg-gray-50 transition-colors"
-              >
-                Clear Filters
-              </button>
             </div>
           </div>
 
-          {/* Directory Grid — 2 cols on mobile, 3 on tablet, 4 on desktop */}
           {loadingProfiles ? (
-            /* ── Skeleton Loading Cards ── */
-            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-6 md:gap-8 pt-4">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
               {Array.from({ length: 8 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="relative aspect-[3/4.2] w-full rounded-2xl overflow-hidden bg-gradient-to-b from-[#0a3f2d]/40 to-[#01140e]/60 border border-white/5 animate-pulse"
-                  style={{ animationDelay: `${i * 80}ms` }}
-                >
-                  {/* Top header skeleton */}
-                  <div className="absolute top-4 sm:top-6 left-3 right-3 sm:left-5 sm:right-5 flex justify-between">
-                    <div className="h-1.5 w-16 bg-white/10 rounded-full" />
-                    <div className="h-1.5 w-12 bg-white/10 rounded-full" />
-                  </div>
-                  {/* Avatar shimmer block */}
-                  <div className="absolute inset-0 bg-gradient-to-b from-white/5 via-transparent to-transparent" />
-                  {/* Bottom text skeleton */}
-                  <div className="absolute bottom-4 left-3 right-3 sm:left-5 sm:right-5 space-y-2">
-                    <div className="h-1.5 w-10 bg-emerald-400/30 rounded-full" />
-                    <div className="h-3 w-3/4 bg-white/20 rounded-full" />
-                    <div className="h-2 w-full bg-white/10 rounded-full" />
-                    <div className="h-2 w-2/3 bg-white/10 rounded-full" />
-                    <div className="mt-3 border-t border-white/10 pt-2 flex justify-between">
-                      <div className="h-1.5 w-14 bg-white/10 rounded-full" />
-                      <div className="h-1.5 w-10 bg-white/10 rounded-full" />
-                    </div>
-                  </div>
-                </div>
+                <div key={i} className="aspect-[3/4.2] w-full animate-pulse rounded-2xl bg-gradient-to-b from-[#0a3f2d]/30 to-[#01140e]/50" style={{ animationDelay: `${i * 80}ms` }} />
               ))}
             </div>
           ) : filteredDirectory.length === 0 ? (
-            /* ── Empty State ── */
-            <div className="col-span-full flex flex-col items-center justify-center py-24 gap-4">
-              <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center">
-                <FaUsers className="text-gray-300 text-2xl" />
-              </div>
-              <p className="text-gray-400 text-sm font-bold">No corp members found matching your search.</p>
-              <button onClick={() => { setSearchQuery(""); setFilterYear("All"); setFilterBatch("All"); setFilterStream("All"); setFilterStatus("All"); }} className="text-[#01353D] text-xs font-black uppercase tracking-widest hover:underline">
-                Clear all filters
-              </button>
+            <div className="flex flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-gray-200 py-20 text-center">
+              <FaUsers className="text-3xl text-gray-300" />
+              <p className="font-semibold text-gray-700">No one matches your search</p>
+              <p className="text-sm text-gray-500">Try a different name or clear the filters.</p>
+              <button onClick={clearFilters} className="mt-2 text-sm font-semibold text-[#014751] hover:underline">Clear filters</button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-6 md:gap-8 pt-4">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
               <AnimatePresence>
                 {paginatedDirectory.map((item) => (
                   <YearbookCard key={item.id} item={item} router={router} />
@@ -404,22 +381,38 @@ export default function NyscHub() {
               </AnimatePresence>
             </div>
           )}
-          {/* Infinite Scroll loading indicator */}
+
           {visibleCount < filteredDirectory.length && (
-            <div className="flex flex-col justify-center items-center py-10 gap-3">
+            <div className="flex justify-center py-10">
               <button
                 type="button"
                 onClick={() => setVisibleCount((prev) => prev + 20)}
-                className="px-5 py-2.5 bg-white border border-gray-200 hover:bg-gray-55 text-gray-700 hover:text-gray-900 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-sm active:scale-95 cursor-pointer mt-1"
+                className="rounded-lg border border-gray-300 bg-white px-6 py-3 text-sm font-semibold text-gray-800 hover:border-gray-400 transition-colors"
               >
-                Load More Memories
+                Show more
               </button>
             </div>
           )}
+        </section>
 
-        </div>
-
-      </div>
+        {/* CTA */}
+        {!savedPassport && (
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+            <div className="flex flex-col gap-6 rounded-3xl bg-[#014751] px-6 py-10 text-white sm:px-12 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Not in the yearbook yet?</h2>
+                <p className="mt-2 text-white/75">It takes about two minutes to add yourself.</p>
+              </div>
+              <button
+                onClick={() => router.push("/nysc/create")}
+                className="inline-flex items-center justify-center rounded-lg bg-[#AFF8C8] px-6 py-3.5 font-semibold text-[#012a30] hover:bg-white transition-colors"
+              >
+                Create my yearbook card
+              </button>
+            </div>
+          </section>
+        )}
+      </main>
 
       <Footer />
     </>
@@ -465,7 +458,7 @@ function YearbookCard({ item, router }: { item: any; router: any }) {
       </div>
 
       {/* TOP HEADER WATERMARK */}
-      <div className="absolute top-4 sm:top-8 left-0 right-0 px-4 sm:px-6 flex justify-between items-center z-20 text-[7.5px] font-black uppercase tracking-widest text-white/70 select-none">
+      <div className="absolute top-4 sm:top-8 left-0 right-0 px-4 sm:px-6 flex justify-between items-center z-20 text-[10px] font-bold uppercase tracking-widest text-white/70 select-none">
         <span>nysc passport</span>
         <span>SabiDub</span>
       </div>
@@ -508,37 +501,37 @@ function YearbookCard({ item, router }: { item: any; router: any }) {
                 setImgLoaded(true);
               }}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent z-10 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent z-10 pointer-events-none" />
             <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-transparent z-10 pointer-events-none" />
           </>
         )}
       </div>
 
       {/* BOTTOM TEXT ZONE (Pushed up slightly and condensed to space-y-0.5 for premium tight spacing) */}
-      <div className="absolute bottom-3 left-3 right-3 sm:left-5 sm:right-5 z-20 flex flex-col text-left space-y-0.5 select-none">
+      <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 z-20 flex flex-col text-left space-y-1 select-none">
         {/* Service Status micro label */}
-        <span className="text-[7.5px] font-black uppercase tracking-[0.12em] leading-[1.2] py-[1px]" style={{ color: cardTheme.accentColor }}>
-          {item.serviceStatus === "Serving" ? "Active Serving" : "Served Alumni"}
+        <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider leading-tight" style={{ color: cardTheme.accentColor }}>
+          {item.serviceStatus === "Serving" ? "Serving now" : "Served"}
         </span>
 
         {/* Large bold white name with verified icon */}
-        <h3 className="text-sm font-black text-white leading-[1.2] truncate flex items-center gap-1 py-[1px]">
+        <h3 className="text-sm sm:text-base font-bold text-white leading-tight truncate flex items-center gap-1.5">
           {displayName}
           <FaCheckCircle className="text-[10px] shrink-0" style={{ color: cardTheme.accentColor }} />
         </h3>
 
         {/* PPA Subtitle */}
-        <p className="text-[9.5px] text-gray-300 font-semibold leading-[1.2] truncate py-[1px]">
+        <p className="text-xs text-gray-200 leading-tight truncate">
           with <span className="font-bold" style={{ color: cardTheme.accentColor }}>{item.ppa.split(",")[0]}</span>
         </p>
 
         {/* Extra Details line */}
-        <p className="text-[8px] text-gray-400 font-medium leading-[1.2] truncate py-[1px]">
-          {item.tribe} Tribe • {item.stateOfOrigin} • {item.platoonNo}
+        <p className="text-[11px] text-gray-300 leading-tight truncate">
+          {[item.stateOfOrigin, item.platoonNo].filter(Boolean).join(" · ")}
         </p>
 
         {/* Faint footer border line */}
-        <div className="flex justify-between items-center pt-1.5 border-t border-white/10 mt-1.5 text-[7px] text-gray-400 font-mono leading-[1.2] py-[1px]">
+        <div className="flex justify-between items-center pt-1.5 border-t border-white/10 mt-1.5 text-[10px] text-gray-300 leading-tight">
           <span>NYSC {item.yearOfService}</span>
           <span>{item.batch}</span>
         </div>
