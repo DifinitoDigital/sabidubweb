@@ -152,6 +152,31 @@ export default function Home() {
   const [isGetStartedOpen, setIsGetStartedOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
   const [institutionCount, setInstitutionCount] = useState<number | null>(null);
+  const [nyscFaces, setNyscFaces] = useState<{ id: string; name: string; photo: string }[]>([]);
+
+  // Photos corps members uploaded to the public NYSC yearbook, for the closing banner.
+  useEffect(() => {
+    const fetchFaces = async () => {
+      try {
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+        const res = await fetch(`${baseUrl}/profile/registered-as/NYSC`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!Array.isArray(data)) return;
+        const faces = data
+          .map((s: { id: string; name?: string; profilePicture?: string; nyscDetails?: { fullName?: string; avatarUrl?: string } }) => ({
+            id: s.id,
+            name: s.nyscDetails?.fullName || s.name || "Corps member",
+            photo: s.nyscDetails?.avatarUrl || s.profilePicture || "",
+          }))
+          .filter((f) => /^https?:\/\//.test(f.photo));
+        setNyscFaces(faces.slice(0, 9));
+      } catch (err) {
+        console.error("Failed to fetch NYSC faces:", err);
+      }
+    };
+    fetchFaces();
+  }, []);
   const [featuredPosts, setFeaturedPosts] = useState<BlogPost[]>([]);
   const [loadingPosts, setLoadingPosts] = useState(true);
 
@@ -682,16 +707,39 @@ export default function Home() {
                     </button>
                   </div>
                 </div>
-                <div className="relative hidden lg:block h-full min-h-[360px]">
-                  <Image src="/images/app-mockup.png" alt="SabiDub app on a phone" fill className="object-cover object-center mix-blend-luminosity opacity-90" />
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#014751] to-transparent" />
+                <div className="relative px-6 pb-10 sm:px-12 lg:py-10 lg:pl-0 lg:pr-10">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                    {(nyscFaces.length >= 3
+                      ? nyscFaces
+                      : [
+                          { id: "a", name: "SabiDub students", photo: "/images/IMG_5609.JPG" },
+                          { id: "b", name: "SabiDub students", photo: "/images/IMG_5569.JPG" },
+                          { id: "c", name: "SabiDub students", photo: "/images/IMG_5599.JPG" },
+                        ]
+                    )
+                      .slice(0, nyscFaces.length >= 9 ? 9 : nyscFaces.length >= 6 ? 6 : 3)
+                      .map((f, i) => (
+                        <div
+                          key={f.id}
+                          className={`relative aspect-[3/4] overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/10 ${i % 3 === 1 ? "translate-y-4" : ""}`}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={f.photo} alt={f.name} loading="lazy" className="h-full w-full object-cover" />
+                        </div>
+                      ))}
+                  </div>
+                  {nyscFaces.length >= 3 && (
+                    <Link href="/nysc" className="mt-8 inline-flex items-center gap-1 text-sm text-white/70 hover:text-white">
+                      Corps members already in the SabiDub yearbook <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  )}
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <Footer />
+        <Footer showAppDownload={false} />
 
         {/* Get started dialog */}
         <AnimatePresence>
