@@ -21,7 +21,7 @@ const values = [
 ];
 
 const facts = [
-  { label: "Founded", value: "18 June 2021" },
+  { label: "Founded", value: "30 March 2026" },
   { label: "Based in", value: "Nigeria" },
   { label: "Serving", value: "Secondary, university and NYSC" },
   { label: "Goal by 2030", value: "1 million learners" },
