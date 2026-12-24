@@ -714,26 +714,26 @@ export default function Home() {
                 </div>
                 <div className="relative px-6 pb-10 sm:px-12 lg:py-10 lg:pl-0 lg:pr-10">
                   <div className="grid grid-cols-3 gap-2 sm:gap-3">
-                    {(nyscFaces.length >= 3
-                      ? nyscFaces
-                      : [
-                          { id: "a", name: "SabiDub students", photo: "/images/IMG_5609.JPG" },
-                          { id: "b", name: "SabiDub students", photo: "/images/IMG_5569.JPG" },
-                          { id: "c", name: "SabiDub students", photo: "/images/IMG_5599.JPG" },
-                        ]
-                    )
-                      .slice(0, 3)
-                      .map((f, i) => (
-                        <div
-                          key={f.id}
-                          className={`relative aspect-[3/4] overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/10 ${i % 3 === 1 ? "translate-y-4" : ""}`}
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={f.photo} alt={f.name} loading="lazy" className="h-full w-full object-cover" />
-                        </div>
+                    {nyscFaces.length > 0
+                      ? nyscFaces.map((f, i) => (
+                          <div
+                            key={f.id}
+                            className={`relative aspect-[3/4] overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/10 ${i % 3 === 1 ? "translate-y-4" : ""}`}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={f.photo} alt={f.name} loading="lazy" className="h-full w-full object-cover" />
+                          </div>
+                        ))
+                      : [0, 1, 2].map((i) => (
+                          <div
+                            key={i}
+                            className={`aspect-[3/4] animate-pulse rounded-2xl bg-white/10 ring-1 ring-white/10 ${i % 3 === 1 ? "translate-y-4" : ""}`}
+                          />
+                        ))}
+                  </div>
                       ))}
                   </div>
-                  {nyscFaces.length >= 3 && (
+                  {nyscFaces.length > 0 && (
                     <Link href="/nysc" className="mt-8 inline-flex items-center gap-1 text-sm text-white/70 hover:text-white">
                       Corps members already in the SabiDub yearbook <ArrowRight className="h-4 w-4" />
                     </Link>
