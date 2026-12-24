@@ -731,8 +731,6 @@ export default function Home() {
                           />
                         ))}
                   </div>
-                      ))}
-                  </div>
                   {nyscFaces.length > 0 && (
                     <Link href="/nysc" className="mt-8 inline-flex items-center gap-1 text-sm text-white/70 hover:text-white">
                       Corps members already in the SabiDub yearbook <ArrowRight className="h-4 w-4" />
