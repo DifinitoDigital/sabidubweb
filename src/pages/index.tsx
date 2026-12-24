@@ -170,7 +170,12 @@ export default function Home() {
             photo: s.nyscDetails?.avatarUrl || s.profilePicture || "",
           }))
           .filter((f) => /^https?:\/\//.test(f.photo));
-        setNyscFaces(faces.slice(0, 9));
+        // Shuffle so a different set of three shows on every visit.
+        for (let i = faces.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [faces[i], faces[j]] = [faces[j], faces[i]];
+        }
+        setNyscFaces(faces.slice(0, 3));
       } catch (err) {
         console.error("Failed to fetch NYSC faces:", err);
       }
@@ -717,7 +722,7 @@ export default function Home() {
                           { id: "c", name: "SabiDub students", photo: "/images/IMG_5599.JPG" },
                         ]
                     )
-                      .slice(0, nyscFaces.length >= 9 ? 9 : nyscFaces.length >= 6 ? 6 : 3)
+                      .slice(0, 3)
                       .map((f, i) => (
                         <div
                           key={f.id}
