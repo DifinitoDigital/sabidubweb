@@ -65,6 +65,7 @@ const audiences = [
     title: "Secondary school students",
     text: "Prepare for WAEC, NECO and JAMB with past questions, quizzes and a daily practice plan built around your weak topics.",
     points: ["Past questions by subject and year", "Check your subject combination", "Admission chances and cut-off marks"],
+    image: "/images/ambassador.jpg",
     href: "/admission-checker",
     cta: "Check your admission chances",
   },
@@ -73,6 +74,7 @@ const audiences = [
     title: "University and polytechnic students",
     text: "Course materials, handouts, quizzes and campus life in one place, from your first semester to graduation.",
     points: ["Handouts and past questions for your courses", "Department and faculty hubs", "Campus elections and study circles"],
+    image: "/images/IMG_5609.JPG",
     href: "https://student.portal.sabidub.com/signin",
     cta: "Open the student portal",
   },
@@ -81,6 +83,7 @@ const audiences = [
     title: "NYSC corps members",
     text: "Your digital corps profile, platoon yearbook and travel pods to share the trip to camp with other corpers.",
     points: ["Digital yearbook and passport", "Find corpers on the same route", "Platoon budgets and updates"],
+    image: "/images/digital-nysc.jpg",
     href: "/nysc",
     cta: "Create your NYSC profile",
   },
@@ -89,6 +92,7 @@ const audiences = [
     title: "Schools and administrators",
     text: "Manage student records, results, timetables and elections from one dashboard your staff can learn in an afternoon.",
     points: ["Student records and results", "Timetables and academic calendar", "Secure school elections"],
+    image: "/images/school-image.jpg",
     href: "https://portal.sabidub.com/auth/school/signin",
     cta: "Sign in as a school",
   },
@@ -109,55 +113,6 @@ const features = [
   { icon: CalendarDays, title: "Academic calendar", text: "Exams, deadlines and events, with reminders so nothing slips." },
   { icon: Users, title: "Study circles", text: "Learn with classmates in groups for your subjects and courses." },
   { icon: Building2, title: "School and department hubs", text: "One place for notices, materials and updates from your school." },
-];
-
-const partners = [
-  {
-    logo: "/images/difinito.png",
-    name: "Difinito",
-    quote: "SabiDub is a visionary platform that bridges the gap for Nigerian students. We are proud to support their efforts in enhancing educational accessibility.",
-    photo: "/images/founder.jpg",
-    person: "Hamman Dlama",
-    role: "Founder",
-  },
-  {
-    name: "Dr. Oghogho Garrick",
-    quote: "Providing structural transformation by sponsoring 10,000 students in Edo State. Committed to restoring hope and empowering the next generation through SabiDub.",
-    photo: "/images/taiye-garrick.jpeg",
-    person: "Dr. Oghogho Taiye Garrick (PhD)",
-    role: "Strategic partner",
-  },
-  {
-    logo: "/images/thevoice2u.png",
-    name: "Voice2u",
-    quote: "The future of education is digital. SabiDub is at the forefront of this change, and we are excited to be part of their journey in transforming student lives.",
-    photo: "/images/one-one-alt.png",
-    person: "Voice2u",
-    role: "CEO",
-  },
-  {
-    logo: "/images/facesta.png",
-    name: "Facesta",
-    quote: "SabiDub is redefining how students prepare for their future. We are proud to be part of this transformation in the Nigerian educational ecosystem.",
-    photo: "/images/jnr.jpg",
-    person: "Facesta",
-    role: "CEO & Founder",
-  },
-  {
-    logo: "/images/melab.png",
-    name: "MELAB",
-    quote: "The innovation SabiDub brings to the table is exactly what the education sector needs. Their commitment to student success is unparalleled.",
-    photo: "/images/abafoni.jpg",
-    person: "Abafoni Jesse Jackson",
-    role: "Founder/CEO",
-  },
-  {
-    name: "Venndoor",
-    quote: "SabiDub's ecosystem is perfectly positioned to capture the next wave of digital transformation in African education. We believe in their vision.",
-    photo: "/images/IMG_5562.JPG",
-    person: "Ijeaku Valentine Kelechi",
-    role: "Founder/CEO",
-  },
 ];
 
 const faqs = [
@@ -378,15 +333,29 @@ export default function Home() {
 
         {/* The problem */}
         <section data-suni-section="problem" className="py-20 sm:py-24 bg-white">
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
             <motion.div {...reveal}>
               <p className="text-sm font-semibold text-[#014751] mb-3">Why SabiDub</p>
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">School shouldn&apos;t be guesswork</h2>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">School shouldn&apos;t be guesswork</h2>
               <p className="mt-5 text-lg text-gray-600 leading-relaxed">
-                Picking the wrong subjects, missing a requirement or not knowing the cut-off mark can cost you a year.
-                SabiDub puts the information in one place and shows you what to do next.
+                Picking the wrong subjects, missing a requirement or not knowing the cut-off mark can cost you a whole year.
+                SabiDub puts the information in one place and tells you what to do next.
               </p>
             </motion.div>
+            <motion.ul {...reveal} className="space-y-4">
+              {[
+                { before: "Not sure your subjects fit your course?", after: "Check your subject combination in seconds." },
+                { before: "Don't know if your score is enough?", after: "Compare it with real cut-off marks." },
+                { before: "Studying everything and still failing some topics?", after: "Practise only the topics you keep missing." },
+              ].map((r) => (
+                <li key={r.before} className="rounded-2xl border border-gray-200 p-5 sm:p-6">
+                  <p className="text-gray-500">{r.before}</p>
+                  <p className="mt-1.5 flex items-start gap-2 font-semibold text-gray-900">
+                    <Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#014751]" /> {r.after}
+                  </p>
+                </li>
+              ))}
+            </motion.ul>
           </div>
         </section>
 
@@ -398,37 +367,40 @@ export default function Home() {
               title="One platform for every stage of your education"
               text="Choose where you are today. SabiDub grows with you from secondary school to NYSC."
             />
-            <div className="grid sm:grid-cols-2 gap-5 lg:gap-6">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {audiences.map((a, i) => {
                 const Icon = a.icon;
                 const external = a.href.startsWith("http");
                 return (
-                  <motion.div
+                  <motion.a
                     key={a.title}
+                    href={a.href}
+                    {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     {...reveal}
-                    transition={{ duration: 0.5, delay: i * 0.05 }}
-                    className="flex flex-col rounded-2xl bg-white p-6 sm:p-8 ring-1 ring-gray-200 hover:ring-[#014751]/40 hover:shadow-lg transition-all"
+                    transition={{ duration: 0.5, delay: i * 0.06 }}
+                    className="group flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-gray-200 hover:ring-[#014751]/40 hover:shadow-xl transition-all"
                   >
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E6F5EC] text-[#014751]">
-                      <Icon className="h-5 w-5" />
+                    <div className="relative aspect-[16/10] bg-gray-100">
+                      <Image src={a.image} alt="" fill sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <span className="absolute left-4 bottom-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#014751] shadow">
+                        <Icon className="h-5 w-5" />
+                      </span>
                     </div>
-                    <h3 className="mt-5 text-xl font-bold">{a.title}</h3>
-                    <p className="mt-2 text-gray-600 leading-relaxed">{a.text}</p>
-                    <ul className="mt-5 space-y-2 flex-1">
-                      {a.points.map((p) => (
-                        <li key={p} className="flex items-start gap-2 text-sm text-gray-700">
-                          <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#014751]" /> {p}
-                        </li>
-                      ))}
-                    </ul>
-                    <a
-                      href={a.href}
-                      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#014751] hover:gap-2.5 transition-all"
-                    >
-                      {a.cta} <ArrowRight className="h-4 w-4" />
-                    </a>
-                  </motion.div>
+                    <div className="flex flex-1 flex-col p-6">
+                      <h3 className="text-lg font-bold">{a.title}</h3>
+                      <p className="mt-2 text-sm text-gray-600 leading-relaxed">{a.text}</p>
+                      <ul className="mt-4 space-y-2 flex-1">
+                        {a.points.map((p) => (
+                          <li key={p} className="flex items-start gap-2 text-sm text-gray-700">
+                            <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#014751]" /> {p}
+                          </li>
+                        ))}
+                      </ul>
+                      <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#014751] group-hover:gap-2.5 transition-all">
+                        {a.cta} <ArrowRight className="h-4 w-4" />
+                      </span>
+                    </div>
+                  </motion.a>
                 );
               })}
             </div>
@@ -437,17 +409,30 @@ export default function Home() {
 
         {/* How it works */}
         <section data-suni-section="secondary" className="py-20 sm:py-24 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionHeading eyebrow="How it works" title="Start in three simple steps" center />
-            <div className="grid md:grid-cols-3 gap-6">
-              {steps.map((s, i) => (
-                <motion.div key={s.title} {...reveal} transition={{ duration: 0.5, delay: i * 0.08 }} className="relative rounded-2xl border border-gray-200 p-7">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#014751] text-sm font-bold text-white">{i + 1}</span>
-                  <h3 className="mt-5 text-lg font-bold">{s.title}</h3>
-                  <p className="mt-2 text-gray-600 leading-relaxed">{s.text}</p>
-                </motion.div>
-              ))}
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+            <div>
+              <SectionHeading eyebrow="How it works" title="Start in three simple steps" />
+              <ol className="relative space-y-8 before:absolute before:left-[17px] before:top-2 before:bottom-2 before:w-px before:bg-gray-200">
+                {steps.map((s, i) => (
+                  <motion.li key={s.title} {...reveal} transition={{ duration: 0.5, delay: i * 0.08 }} className="relative flex gap-5">
+                    <span className="relative z-10 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#014751] text-sm font-bold text-white ring-4 ring-white">{i + 1}</span>
+                    <div>
+                      <h3 className="text-lg font-bold">{s.title}</h3>
+                      <p className="mt-1 text-gray-600 leading-relaxed">{s.text}</p>
+                    </div>
+                  </motion.li>
+                ))}
+              </ol>
+              <button
+                onClick={() => setIsGetStartedOpen(true)}
+                className="mt-10 inline-flex items-center gap-2 rounded-lg bg-[#014751] px-6 py-3 font-semibold text-white hover:bg-[#013a42] transition-colors"
+              >
+                Create your free account <ArrowRight className="h-4 w-4" />
+              </button>
             </div>
+            <motion.div {...reveal} className="relative aspect-square overflow-hidden rounded-3xl bg-gray-100">
+              <Image src="/images/app-mockup.png" alt="The SabiDub app showing a student's progress" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
+            </motion.div>
           </div>
         </section>
 
@@ -458,12 +443,14 @@ export default function Home() {
               <p className="text-sm font-semibold text-[#AFF8C8] mb-3">What you get</p>
               <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Everything you need to study and stay organised</h2>
             </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/10">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {features.map((f) => {
                 const Icon = f.icon;
                 return (
-                  <div key={f.title} className="bg-[#012a30] p-6 sm:p-7">
-                    <Icon className="h-6 w-6 text-[#AFF8C8]" />
+                  <div key={f.title} className="rounded-2xl bg-white/[0.04] p-6 ring-1 ring-white/10 hover:bg-white/[0.07] transition-colors">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#AFF8C8]/10 text-[#AFF8C8]">
+                      <Icon className="h-5 w-5" />
+                    </span>
                     <h3 className="mt-4 font-semibold">{f.title}</h3>
                     <p className="mt-2 text-sm text-white/65 leading-relaxed">{f.text}</p>
                   </div>
@@ -473,109 +460,102 @@ export default function Home() {
           </div>
         </section>
 
-        {/* NYSC highlight */}
+        {/* NYSC and schools */}
         <section data-suni-section="yearbook" className="py-20 sm:py-24 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-            <motion.div {...reveal} className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-gray-100">
-              <Image src="/images/digital-nysc.jpg" alt="NYSC corps members" fill className="object-cover" />
-            </motion.div>
-            <motion.div {...reveal}>
-              <p className="text-sm font-semibold text-[#014751] mb-3">For corps members</p>
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Your NYSC year, organised</h2>
-              <p className="mt-4 text-lg text-gray-600 leading-relaxed">
-                Create your digital corps profile, appear in your platoon yearbook, and find corpers travelling the same
-                route so you can share the trip to camp and back home safely.
-              </p>
-              <ul className="mt-6 space-y-3">
-                {["Digital passport and yearbook page", "Travel pods: move to camp together and split the fare", "Platoon budgets and announcements"].map((p) => (
-                  <li key={p} className="flex items-start gap-3 text-gray-700">
-                    <Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#014751]" /> {p}
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href="/nysc"
-                className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#014751] px-6 py-3 font-semibold text-white hover:bg-[#013a42] transition-colors"
-              >
-                Create your NYSC profile <ArrowRight className="h-4 w-4" />
-              </Link>
-            </motion.div>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-6">
+            {[
+              {
+                eyebrow: "For corps members",
+                title: "Your NYSC year, organised",
+                text: "Create your digital corps profile, appear in your platoon yearbook, and find corpers on the same route to share the trip to camp.",
+                image: "/images/digital-nysc.jpg",
+                primary: { label: "Create your NYSC profile", href: "/nysc" },
+                secondary: null as null | { label: string; href: string },
+                suni: undefined as string | undefined,
+              },
+              {
+                eyebrow: "For schools",
+                title: "Run your school from one dashboard",
+                text: "Keep student records, publish results, plan timetables and run secure elections. Your students get everything on their phones.",
+                image: "/images/school-image.jpg",
+                primary: { label: "Sign in as a school", href: "https://portal.sabidub.com/auth/school/signin" },
+                secondary: { label: "Talk to our team", href: "/contact" },
+                suni: "schooltools",
+              },
+            ].map((c) => {
+              const external = c.primary.href.startsWith("http");
+              return (
+                <motion.div
+                  key={c.title}
+                  {...reveal}
+                  data-suni-section={c.suni}
+                  className="relative flex min-h-[460px] flex-col justify-end overflow-hidden rounded-3xl bg-gray-900 p-7 sm:p-10 text-white"
+                >
+                  <Image src={c.image} alt="" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/0" />
+                  <div className="relative">
+                    <p className="text-sm font-semibold text-[#AFF8C8]">{c.eyebrow}</p>
+                    <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight">{c.title}</h2>
+                    <p className="mt-3 max-w-md text-white/80 leading-relaxed">{c.text}</p>
+                    <div className="mt-6 flex flex-wrap gap-3">
+                      <a
+                        href={c.primary.href}
+                        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                        className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 font-semibold text-gray-900 hover:bg-[#AFF8C8] transition-colors"
+                      >
+                        {c.primary.label} <ArrowRight className="h-4 w-4" />
+                      </a>
+                      {c.secondary && (
+                        <Link href={c.secondary.href} className="inline-flex items-center rounded-lg border border-white/30 px-5 py-2.5 font-semibold hover:bg-white/10 transition-colors">
+                          {c.secondary.label}
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
           </div>
         </section>
 
-        {/* Schools */}
-        <section data-suni-section="schooltools" className="py-20 sm:py-24 bg-gray-50 border-y border-gray-100">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-            <motion.div {...reveal} className="order-2 lg:order-1">
-              <p className="text-sm font-semibold text-[#014751] mb-3">For schools</p>
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Run your school from one dashboard</h2>
-              <p className="mt-4 text-lg text-gray-600 leading-relaxed">
-                Keep student records, publish results, plan timetables and run secure elections. Your students get
-                everything on their phones.
+        {/* On campus */}
+        <section data-suni-section="partners" className="py-20 sm:py-24 bg-gray-50 border-y border-gray-100">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-[0.9fr_1.1fr] gap-12 lg:gap-16 items-center">
+            <motion.div {...reveal}>
+              <p className="text-sm font-semibold text-[#014751] mb-3">On campus</p>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">Built with students, not just for them</h2>
+              <p className="mt-5 text-lg text-gray-600 leading-relaxed">
+                Our ambassadors run outreach, share handouts and help classmates get started in schools across Nigeria.
+                Want to lead SabiDub on your campus?
               </p>
               <div className="mt-8 flex flex-col sm:flex-row gap-3">
-                <a
-                  href="https://portal.sabidub.com/auth/school/signin"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href="/ambassador"
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#014751] px-6 py-3 font-semibold text-white hover:bg-[#013a42] transition-colors"
                 >
-                  Sign in as a school <ArrowRight className="h-4 w-4" />
-                </a>
+                  Become an ambassador <ArrowRight className="h-4 w-4" />
+                </Link>
                 <Link
-                  href="/contact"
+                  href="/about"
                   className="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-6 py-3 font-semibold text-gray-900 hover:border-gray-400 transition-colors"
                 >
-                  Talk to our team
+                  About SabiDub
                 </Link>
               </div>
-              <p className="mt-6 text-sm text-gray-500">
-                Want to represent SabiDub on your campus?{" "}
-                <Link href="/ambassador" className="font-semibold text-[#014751] hover:underline">
-                  Become an ambassador
-                </Link>
-              </p>
             </motion.div>
-            <motion.div {...reveal} className="order-1 lg:order-2 relative aspect-[4/3] overflow-hidden rounded-2xl bg-gray-100">
-              <Image src="/images/school-image.jpg" alt="Students in a classroom" fill className="object-cover" />
+            <motion.div {...reveal} className="grid grid-cols-2 grid-rows-2 gap-3 sm:gap-4 h-[360px] sm:h-[440px]">
+              <div className="relative row-span-2 overflow-hidden rounded-2xl bg-gray-200">
+                <Image src="/images/IMG_5569.JPG" alt="SabiDub team at a campus event" fill sizes="(min-width:1024px) 30vw, 50vw" className="object-cover" />
+              </div>
+              <div className="relative overflow-hidden rounded-2xl bg-gray-200">
+                <Image src="/images/IMG_5599.JPG" alt="Students at a SabiDub outreach" fill sizes="(min-width:1024px) 30vw, 50vw" className="object-cover" />
+              </div>
+              <div className="relative overflow-hidden rounded-2xl bg-gray-200">
+                <Image src="/images/IMG_5713.JPG" alt="SabiDub ambassadors" fill sizes="(min-width:1024px) 30vw, 50vw" className="object-cover" />
+              </div>
             </motion.div>
           </div>
         </section>
-
-        {/* Partners */}
-        <section data-suni-section="partners" className="py-20 sm:py-24 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionHeading
-              eyebrow="Partners"
-              title="Supported by people who believe in Nigerian students"
-              text="SabiDub is backed by education and technology partners who share our goal."
-            />
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {partners.map((p) => (
-                <motion.figure key={p.person} {...reveal} className="flex flex-col rounded-2xl bg-gray-50 p-6 sm:p-7 ring-1 ring-gray-100">
-                  <div className="h-10 flex items-center">
-                    {p.logo ? (
-                      <Image src={p.logo} alt={p.name} width={120} height={40} className="h-8 w-auto object-contain" />
-                    ) : (
-                      <span className="text-xl font-bold tracking-tight">{p.name}</span>
-                    )}
-                  </div>
-                  <blockquote className="mt-5 flex-1 text-gray-700 leading-relaxed">&ldquo;{p.quote}&rdquo;</blockquote>
-                  <figcaption className="mt-6 flex items-center gap-3">
-                    <div className="relative h-10 w-10 overflow-hidden rounded-full bg-white ring-2 ring-white">
-                      <Image src={p.photo} alt={p.person} fill className="object-cover" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold">{p.person}</p>
-                      <p className="text-xs text-gray-500">{p.role}</p>
-                    </div>
-                  </figcaption>
-                </motion.figure>
-              ))}
-            </div>
-          </div>
-        </section>
-
         {/* Blog */}
         <section data-suni-section="community" className="py-20 sm:py-24 bg-gray-50 border-t border-gray-100">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -669,17 +649,44 @@ export default function Home() {
           </div>
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-20">
-            <div className="rounded-3xl bg-[#014751] px-6 py-12 sm:px-12 sm:py-16 text-center text-white">
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Your future starts today</h2>
-              <p className="mt-4 text-lg text-white/75 max-w-xl mx-auto">
-                Join students across Nigeria who use SabiDub to prepare for exams and plan their next step.
-              </p>
-              <button
-                onClick={() => setIsGetStartedOpen(true)}
-                className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#AFF8C8] px-7 py-3.5 font-semibold text-[#012a30] hover:bg-white transition-colors"
-              >
-                Get started free <ArrowRight className="h-4 w-4" />
-              </button>
+            <div className="relative overflow-hidden rounded-3xl bg-[#014751] text-white">
+              <div className="grid lg:grid-cols-[1.2fr_0.8fr] items-center">
+                <div className="px-6 py-12 sm:px-12 sm:py-16">
+                  <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Your future starts today</h2>
+                  <p className="mt-4 text-lg text-white/75 max-w-lg">
+                    Download SabiDub on your phone or use it on the web. It&apos;s free to start.
+                  </p>
+                  <div className="mt-8 flex flex-col sm:flex-row gap-3">
+                    <a
+                      href="https://play.google.com/store/apps/details?id=com.difinito.digital.sabidub.i"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-3 rounded-xl bg-black px-5 py-3 hover:bg-gray-900 transition-colors"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden>
+                        <path fill="#34A853" d="M3.6 1.8 13.5 12l-9.9 10.2c-.4-.2-.6-.7-.6-1.2V3c0-.5.2-1 .6-1.2Z" />
+                        <path fill="#FBBC04" d="m17 8.4-3.5 3.6L17 15.6l4-2.3c.9-.5.9-1.9 0-2.4Z" />
+                        <path fill="#4285F4" d="M13.5 12 3.6 22.2c.3.2.8.2 1.2 0L17 15.6Z" />
+                        <path fill="#EA4335" d="M4.8 1.8c-.4-.2-.9-.2-1.2 0L13.5 12 17 8.4Z" />
+                      </svg>
+                      <span className="text-left leading-tight">
+                        <span className="block text-[10px] text-white/70">Get it on</span>
+                        <span className="block font-semibold">Google Play</span>
+                      </span>
+                    </a>
+                    <button
+                      onClick={() => setIsGetStartedOpen(true)}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#AFF8C8] px-6 py-3 font-semibold text-[#012a30] hover:bg-white transition-colors"
+                    >
+                      Use it on the web <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+                <div className="relative hidden lg:block h-full min-h-[360px]">
+                  <Image src="/images/app-mockup.png" alt="SabiDub app on a phone" fill className="object-cover object-center mix-blend-luminosity opacity-90" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-[#014751] to-transparent" />
+                </div>
+              </div>
             </div>
           </div>
         </section>
