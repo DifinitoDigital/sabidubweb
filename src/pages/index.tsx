@@ -1,11 +1,28 @@
 import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import { motion, AnimatePresence } from "framer-motion";
-import { User, UserCheck, GraduationCap, Users } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpenCheck,
+  Building2,
+  CalendarDays,
+  Check,
+  ChevronDown,
+  ClipboardCheck,
+  GraduationCap,
+  Medal,
+  School,
+  Sparkles,
+  Swords,
+  Target,
+  Users,
+  Vote,
+  X,
+} from "lucide-react";
 
 interface Author {
   id: string;
@@ -35,34 +52,151 @@ interface BlogPost {
   author: Author;
 }
 
-const fadeInUp = {
-  initial: { opacity: 0, y: 30 },
-  animate: { opacity: 1, y: 0 },
+const reveal = {
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-80px" },
   transition: { duration: 0.5 },
 };
+
+const audiences = [
+  {
+    icon: BookOpenCheck,
+    title: "Secondary school students",
+    text: "Prepare for WAEC, NECO and JAMB with past questions, quizzes and a daily practice plan built around your weak topics.",
+    points: ["Past questions by subject and year", "Check your subject combination", "Admission chances and cut-off marks"],
+    href: "/admission-checker",
+    cta: "Check your admission chances",
+  },
+  {
+    icon: GraduationCap,
+    title: "University and polytechnic students",
+    text: "Course materials, handouts, quizzes and campus life in one place, from your first semester to graduation.",
+    points: ["Handouts and past questions for your courses", "Department and faculty hubs", "Campus elections and study circles"],
+    href: "https://student.portal.sabidub.com/signin",
+    cta: "Open the student portal",
+  },
+  {
+    icon: Medal,
+    title: "NYSC corps members",
+    text: "Your digital corps profile, platoon yearbook and travel pods to share the trip to camp with other corpers.",
+    points: ["Digital yearbook and passport", "Find corpers on the same route", "Platoon budgets and updates"],
+    href: "/nysc",
+    cta: "Create your NYSC profile",
+  },
+  {
+    icon: School,
+    title: "Schools and administrators",
+    text: "Manage student records, results, timetables and elections from one dashboard your staff can learn in an afternoon.",
+    points: ["Student records and results", "Timetables and academic calendar", "Secure school elections"],
+    href: "https://portal.sabidub.com/auth/school/signin",
+    cta: "Sign in as a school",
+  },
+];
+
+const steps = [
+  { title: "Create a free account", text: "Download the app or sign up on the web. Tell us your level and the course you want." },
+  { title: "Get your study plan", text: "SabiDub finds your weak topics and gives you a short daily practice set to fix them." },
+  { title: "Track your progress", text: "See your scores improve, compare with friends, and know where you stand before the exam." },
+];
+
+const features = [
+  { icon: Target, title: "Daily practice", text: "A few questions a day, chosen from the topics you get wrong most." },
+  { icon: Sparkles, title: "Explain this question", text: "Stuck on an answer? Get a clear, step-by-step explanation in seconds." },
+  { icon: ClipboardCheck, title: "Admission checker", text: "Compare your scores with cut-off marks and subject requirements." },
+  { icon: Swords, title: "1 vs 1 challenges", text: "Test yourself against students from other schools in real time." },
+  { icon: Vote, title: "School elections", text: "Transparent, secure voting for student unions and class reps." },
+  { icon: CalendarDays, title: "Academic calendar", text: "Exams, deadlines and events, with reminders so nothing slips." },
+  { icon: Users, title: "Study circles", text: "Learn with classmates in groups for your subjects and courses." },
+  { icon: Building2, title: "School and department hubs", text: "One place for notices, materials and updates from your school." },
+];
+
+const partners = [
+  {
+    logo: "/images/difinito.png",
+    name: "Difinito",
+    quote: "SabiDub is a visionary platform that bridges the gap for Nigerian students. We are proud to support their efforts in enhancing educational accessibility.",
+    photo: "/images/founder.jpg",
+    person: "Hamman Dlama",
+    role: "Founder",
+  },
+  {
+    name: "Dr. Oghogho Garrick",
+    quote: "Providing structural transformation by sponsoring 10,000 students in Edo State. Committed to restoring hope and empowering the next generation through SabiDub.",
+    photo: "/images/taiye-garrick.jpeg",
+    person: "Dr. Oghogho Taiye Garrick (PhD)",
+    role: "Strategic partner",
+  },
+  {
+    logo: "/images/thevoice2u.png",
+    name: "Voice2u",
+    quote: "The future of education is digital. SabiDub is at the forefront of this change, and we are excited to be part of their journey in transforming student lives.",
+    photo: "/images/one-one-alt.png",
+    person: "Voice2u",
+    role: "CEO",
+  },
+  {
+    logo: "/images/facesta.png",
+    name: "Facesta",
+    quote: "SabiDub is redefining how students prepare for their future. We are proud to be part of this transformation in the Nigerian educational ecosystem.",
+    photo: "/images/jnr.jpg",
+    person: "Facesta",
+    role: "CEO & Founder",
+  },
+  {
+    logo: "/images/melab.png",
+    name: "MELAB",
+    quote: "The innovation SabiDub brings to the table is exactly what the education sector needs. Their commitment to student success is unparalleled.",
+    photo: "/images/abafoni.jpg",
+    person: "Abafoni Jesse Jackson",
+    role: "Founder/CEO",
+  },
+  {
+    name: "Venndoor",
+    quote: "SabiDub's ecosystem is perfectly positioned to capture the next wave of digital transformation in African education. We believe in their vision.",
+    photo: "/images/IMG_5562.JPG",
+    person: "Ijeaku Valentine Kelechi",
+    role: "Founder/CEO",
+  },
+];
+
+const faqs = [
+  {
+    q: "Is SabiDub free?",
+    a: "Yes. You can create an account and practise for free. Premium plans unlock more subjects, more practice and extra tools. See the pricing page for details.",
+  },
+  {
+    q: "Can I use it for both secondary school and university?",
+    a: "Yes. SabiDub covers WAEC, NECO and JAMB preparation, and has course materials and tools for universities, polytechnics and colleges of education.",
+  },
+  {
+    q: "Which languages does the app support?",
+    a: "The app is available in English, Hausa, Igbo, Yoruba and Arabic. You choose your language the first time you open it, and can change it in Settings.",
+  },
+  {
+    q: "How do I update my account information?",
+    a: "Open Settings in the app or student portal. You can edit your personal details, your school information and your password there.",
+  },
+  {
+    q: "Can I use my account on more than one device?",
+    a: "Yes. Sign in on your phone or on the web and your progress, saved materials and settings stay in sync.",
+  },
+];
+
+function SectionHeading({ eyebrow, title, text, center = false }: { eyebrow: string; title: string; text?: string; center?: boolean }) {
+  return (
+    <div className={`mb-12 sm:mb-14 ${center ? "text-center mx-auto" : ""} max-w-2xl`}>
+      <p className="text-sm font-semibold text-[#014751] mb-3">{eyebrow}</p>
+      <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight leading-tight">{title}</h2>
+      {text && <p className="mt-4 text-lg text-gray-600 leading-relaxed">{text}</p>}
+    </div>
+  );
+}
 
 export default function Home() {
   const [isGetStartedOpen, setIsGetStartedOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
-  const [userName, setUserName] = useState("Guest");
   const [institutionCount, setInstitutionCount] = useState<number | null>(null);
-  const [featuredInstitutions, setFeaturedInstitutions] = useState<any[]>([]);
-
-  const toggleFaq = (index: number) => {
-    setOpenFaq(openFaq === index ? -1 : index);
-  };
-
-  const portalsScrollRef = useRef<HTMLDivElement>(null);
-
-  const scrollPortals = (direction: 'left' | 'right') => {
-    if (portalsScrollRef.current) {
-      const scrollAmount = direction === 'left' ? -480 : 480;
-      portalsScrollRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-    }
-  };
-
-
-
   const [featuredPosts, setFeaturedPosts] = useState<BlogPost[]>([]);
   const [loadingPosts, setLoadingPosts] = useState(true);
 
@@ -70,10 +204,10 @@ export default function Home() {
     const fetchPosts = async () => {
       try {
         const baseUrl = process.env.NEXT_PUBLIC_API_URL || "";
-        const response = await fetch(`${baseUrl}/blog/posts?limit=5`);
+        const response = await fetch(`${baseUrl}/blog/posts?limit=3`);
         if (response.ok) {
           const data = await response.json();
-          setFeaturedPosts(data.posts);
+          setFeaturedPosts(data.posts || []);
         }
       } catch (error) {
         console.error("Error fetching blog posts:", error);
@@ -81,1578 +215,566 @@ export default function Home() {
         setLoadingPosts(false);
       }
     };
-
     fetchPosts();
   }, []);
 
-  // Fetch total institution count and specific featured logos (UniAbuja, Unilag, OAU)
   useEffect(() => {
-    const fetchInstitutionData = async () => {
+    const fetchCount = async () => {
       try {
         const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
-
-        // 1. Fetch total count
-        const countRes = await fetch(`${baseUrl}/institutions/all?page=1&limit=1&slim=true`);
-        if (countRes.ok) {
-          const countData = await countRes.json();
-          if (countData?.meta?.total !== undefined) {
-            setInstitutionCount(countData.meta.total);
-          }
+        const res = await fetch(`${baseUrl}/institutions/all?page=1&limit=1&slim=true`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.meta?.total !== undefined) setInstitutionCount(data.meta.total);
         }
-
-        // 2. Fetch specific universities for the hero logos
-        const searchTerms = ["University of Abuja", "University of Lagos", "Obafemi Awolowo University"];
-        const featuredResults = await Promise.all(
-          searchTerms.map(async (term) => {
-            const res = await fetch(`${baseUrl}/institutions/all?search=${encodeURIComponent(term)}&limit=1&slim=true`);
-            if (res.ok) {
-              const data = await res.json();
-              return data?.data?.[0] || { name: term, id: term };
-            }
-            return { name: term, id: term };
-          })
-        );
-
-        setFeaturedInstitutions(featuredResults);
       } catch (err) {
-        console.error("Failed to fetch institution data:", err);
+        console.error("Failed to fetch institution count:", err);
       }
     };
-    fetchInstitutionData();
+    fetchCount();
   }, []);
 
-
+  useEffect(() => {
+    if (!isGetStartedOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setIsGetStartedOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isGetStartedOpen]);
 
   return (
     <>
       <Head>
-        <title>SabiDub | Bridging Educational Gaps in Nigeria</title>
+        <title>SabiDub | Study smarter for WAEC, JAMB and university</title>
         <meta
           name="description"
-          content="SabiDub is a student-first educational ecosystem that simplifies school management while providing students with advanced admission analysis and career guidance tools."
+          content="SabiDub helps Nigerian students prepare for WAEC, NECO and JAMB, check admission chances, and stay organised at university and NYSC. Schools manage records, results and elections in one place."
         />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
-      <main className="min-h-screen bg-white relative">
 
-
+      <main className="min-h-screen bg-white text-gray-900">
         <Navbar />
 
-        {/* Hero Section — intro narration */}
-        <section data-suni-section="intro" className="relative px-4 sm:px-6 pt-32 sm:pt-48 pb-12 sm:pb-24 min-h-[90vh] flex flex-col justify-center overflow-hidden bg-black">
-          {/* Background Image & Overlays */}
+        {/* Hero */}
+        <section data-suni-section="intro" className="relative overflow-hidden bg-[#012a30]">
           <div className="absolute inset-0">
-            <Image
-              src="/images/IMG_5609.JPG"
-              alt="Education Background"
-              fill
-              className="object-cover opacity-60"
-              priority
-            />
-            {/* Layer 1: Solid Black Overlay */}
-            <div className="absolute inset-0 bg-black/40"></div>
-            {/* Layer 2: Black to Transparent Gradient */}
-            <div className="absolute inset-0 bg-gradient-to-b from-black via-black/20 to-transparent"></div>
+            <Image src="/images/IMG_5609.JPG" alt="" fill priority className="object-cover opacity-30" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#012a30]/90 via-[#012a30]/70 to-[#012a30]" />
           </div>
 
-          <div className="max-w-7xl mx-auto relative z-10">
-            <div className="text-center mb-4">
-              <p className="text-white/80 flex items-center justify-center gap-2">
-                <span className="w-1 h-1 rounded-full bg-[#AFF8C8]"></span>
-                Empowering Nigerian Education
-              </p>
-            </div>
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-40 pb-20 sm:pb-28">
+            <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-16 items-center">
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+                <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-sm text-white/80 mb-6">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#AFF8C8]" />
+                  For students, corps members and schools in Nigeria
+                </p>
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-[1.08]">
+                  Pass your exams.
+                  <br />
+                  Get into the right school.
+                </h1>
+                <p className="mt-6 text-lg sm:text-xl text-white/75 leading-relaxed max-w-xl">
+                  SabiDub helps you prepare for WAEC, NECO and JAMB, check your admission chances, and stay on top of
+                  university life — all in one free app.
+                </p>
 
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white text-center mb-6">
-              Bridging Educational Excellence <br className="hidden sm:block" /> in Nigeria
-            </h1>
+                <div className="mt-8 flex flex-col sm:flex-row gap-3">
+                  <button
+                    onClick={() => setIsGetStartedOpen(true)}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#AFF8C8] px-6 py-3.5 font-semibold text-[#012a30] hover:bg-white transition-colors"
+                  >
+                    Get started free <ArrowRight className="h-4 w-4" />
+                  </button>
+                  <Link
+                    href="/admission-checker"
+                    className="inline-flex items-center justify-center rounded-lg border border-white/25 px-6 py-3.5 font-semibold text-white hover:bg-white/10 transition-colors"
+                  >
+                    Check admission chances
+                  </Link>
+                </div>
 
-            <p className="text-white/70 text-center max-w-2xl mx-auto mb-8 px-4">
-              Connecting secondary and tertiary education through innovative
-              technology, ensuring students are well-prepared for academic success
-            </p>
+                <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/70">
+                  {["Free to start", "Works on phone and web", "English, Hausa, Igbo, Yoruba, Arabic"].map((t) => (
+                    <li key={t} className="flex items-center gap-2">
+                      <Check className="h-4 w-4 text-[#AFF8C8]" /> {t}
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
 
-            <div className="flex flex-col sm:flex-row justify-center gap-4 mb-8 sm:mb-16 px-4">
-              <button
-                onClick={() => setIsGetStartedOpen(true)}
-                className="bg-[#014751] text-white px-6 py-3 rounded-md font-medium w-full sm:w-auto text-center active:scale-95 transition-all shadow-lg"
+              {/* Product preview */}
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, delay: 0.15 }}
+                className="relative"
               >
-                Get Started
-              </button>
-              <button className="border border-white/20 text-white px-6 py-3 rounded-md font-medium hover:bg-white/10 transition-colors w-full sm:w-auto">
-                Request a demo
-              </button>
-            </div>
-          </div>
-
-
-          {/* App Screenshot */}
-          <div className="relative w-full max-w-5xl mx-auto px-4">
-            <div className="bg-gradient-to-b from-yellow-400/20 to-transparent absolute inset-0 rounded-3xl"></div>
-            <div className="relative bg-white border border-gray-200 shadow-xl rounded-[32px] p-6 sm:p-10 sm:px-12">
-              <div className="flex flex-wrap items-center gap-6 mb-8">
-                <div className="flex items-center gap-2">
-                  <div className="w-3.5 h-3.5 bg-[#014751] rounded-full"></div>
-                  <span className="text-gray-900 font-bold text-base">95% Success</span>
-                </div>
-                <div className="text-gray-500 font-medium text-base">WAEC</div>
-                <div className="text-gray-500 font-medium text-base">NECO</div>
-                <div className="text-gray-500 font-medium text-base">JAMB</div>
-              </div>
-
-              <div className="flex flex-col sm:flex-row justify-between items-center gap-6">
-                <div>
-                  <div className="text-gray-500 text-sm mb-1 font-medium">
-                    Students Progress
+                <div className="rounded-2xl bg-white p-6 sm:p-7 shadow-2xl ring-1 ring-black/5">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-500">Today&apos;s practice</p>
+                      <p className="text-xl font-bold text-gray-900">Mathematics · JAMB</p>
+                    </div>
+                    <span className="rounded-full bg-[#E6F5EC] px-3 py-1 text-xs font-semibold text-[#014751]">10 questions</span>
                   </div>
-                  <div className="text-gray-900 text-3xl sm:text-4xl font-black tracking-tight">
-                    84.3% Average
-                  </div>
-                </div>
-                <div className="flex items-center gap-4">
-                  {/* University logo avatars */}
-                  <div className="flex -space-x-3">
-                    {featuredInstitutions.length > 0 ? (
-                      featuredInstitutions.map((inst, idx) => (
-                        <div
-                          key={inst.id || idx}
-                          title={inst.name}
-                          className="w-10 h-10 rounded-full border-2 border-white shadow-sm flex items-center justify-center text-[10px] font-black text-white select-none overflow-hidden bg-gray-100"
-                        >
-                          {inst.logo ? (
-                            <Image
-                              src={inst.logo}
-                              alt={inst.name}
-                              width={40}
-                              height={40}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div
-                              className="w-full h-full flex items-center justify-center"
-                              style={{
-                                background: idx === 0 ? 'linear-gradient(135deg, #006400 60%, #004d00 100%)' :
-                                  idx === 1 ? 'linear-gradient(135deg, #003087 60%, #001a5c 100%)' :
-                                    'linear-gradient(135deg, #8B0000 60%, #5c0000 100%)'
-                              }}
-                            >
-                              {inst.name?.split(' ').map((n: string) => n[0]).join('').substring(0, 3).toUpperCase() || 'SB'}
-                            </div>
-                          )}
+
+                  <div className="mt-6 space-y-3">
+                    {[
+                      { topic: "Quadratic equations", score: 45, weak: true },
+                      { topic: "Indices and logarithms", score: 62, weak: true },
+                      { topic: "Statistics", score: 81, weak: false },
+                    ].map((t) => (
+                      <div key={t.topic}>
+                        <div className="flex justify-between text-sm mb-1.5">
+                          <span className="font-medium text-gray-800">{t.topic}</span>
+                          <span className={t.weak ? "text-amber-600 font-semibold" : "text-emerald-600 font-semibold"}>{t.score}%</span>
                         </div>
-                      ))
-                    ) : (
-                      <>
-                        {/* Static Fallbacks during load */}
-                        <div className="w-10 h-10 rounded-full bg-gray-200 border-2 border-white animate-pulse" />
-                        <div className="w-10 h-10 rounded-full bg-gray-300 border-2 border-white animate-pulse" />
-                        <div className="w-10 h-10 rounded-full bg-gray-400 border-2 border-white animate-pulse" />
-                      </>
-                    )}
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-gray-900 font-black text-lg leading-tight">
-                      {institutionCount !== null
-                        ? `${institutionCount.toLocaleString()}+`
-                        : '—'}
-                    </span>
-                    <span className="text-gray-400 text-xs font-medium">Institutions</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Trusted By Section */}
-        <section className="py-12 border-t border-gray-100 bg-white overflow-hidden">
-          <div className="max-w-7xl mx-auto px-4 mb-10">
-            <p className="text-center text-gray-400 font-medium text-sm tracking-widest uppercase">
-              Trusted by Top Educational Institutions in Nigeria
-            </p>
-          </div>
-
-          {(() => {
-            const universities = [
-              "University of Abuja",
-              "University of Ibadan",
-              "University of Lagos",
-              "Obafemi Awolowo University",
-              "Ahmadu Bello University",
-              "University of Nigeria",
-              "University of Benin",
-              "University of Ilorin",
-              "Lagos State University",
-              "Federal University of Technology Akure",
-              "Federal University of Technology Minna",
-              "Bayero University Kano",
-              "University of Port Harcourt",
-              "Nnamdi Azikiwe University",
-              "University of Calabar",
-              "Covenant University",
-              "Babcock University",
-              "Afe Babalola University",
-              "Bowen University",
-              "American University of Nigeria",
-              "Redeemer's University",
-            ];
-            const UniItem = ({ name, prefix }: { name: string; prefix: string }) => (
-              <div
-                key={`${prefix}-${name}`}
-                className="flex items-center justify-center transition-all cursor-default opacity-60 hover:opacity-100 flex-shrink-0"
-              >
-                <span className="text-base sm:text-lg font-black text-gray-600 whitespace-nowrap tracking-tight">
-                  {name.toUpperCase()}
-                </span>
-              </div>
-            );
-            return (
-              <div className="relative flex overflow-x-hidden">
-                {/* Row 1 — scrolls right */}
-                <div className="animate-marquee flex items-center gap-10 sm:gap-16 mb-0">
-                  {universities.map((u) => <UniItem key={u} name={u} prefix="a" />)}
-                  {/* Duplicate set for seamless loop */}
-                  {universities.map((u) => <UniItem key={`dup-${u}`} name={u} prefix="b" />)}
-                </div>
-
-                {/* Gradient edge masks */}
-                <div className="absolute inset-y-0 left-0 w-24 sm:w-40 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
-                <div className="absolute inset-y-0 right-0 w-24 sm:w-40 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
-              </div>
-            );
-          })()}
-        </section>
-
-
-        {/* Unified Product Showcase — whatwedo narration */}
-        <section data-suni-section="whatwedo" className="px-4 sm:px-6 py-24 bg-white relative overflow-hidden border-t border-gray-100">
-          <div className="max-w-7xl mx-auto relative z-10">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl sm:text-4xl md:text-6xl font-black text-gray-900 mb-6 tracking-tighter">
-                Empowering Academic Ambition.
-                <br />
-                <span className="text-gray-400">Guided by SabiDub technology.</span>
-              </h2>
-              <p className="text-gray-500 max-w-2xl mx-auto text-lg leading-relaxed">
-                SabiDub connects secondary and tertiary education through innovative technology,
-                ensuring students are well-prepared for academic success at every level.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 auto-rows-auto md:auto-rows-[240px]">
-
-              {/* Card 1: Success Analytics (Large) */}
-              <div className="md:col-span-12 lg:col-span-8 md:row-span-2 bg-[#F8F9FA] border border-gray-200/50 rounded-[32px] p-6 sm:p-8 overflow-hidden relative group min-h-[320px] sm:min-h-0">
-                <div className="relative z-10">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#014751]/10 border border-[#014751]/20 text-[#014751] text-[10px] font-bold uppercase tracking-wider mb-4">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#014751] animate-pulse"></span>
-                    Academic Analytics
-                  </div>
-                  <h3 className="text-2xl sm:text-3xl font-black text-gray-900 mb-2">Predictive intelligence for every academic step</h3>
-                  <p className="text-gray-500 max-w-md text-sm sm:text-base leading-relaxed font-medium">
-                    Precision monitoring from O-Level to Degree. SabiDub maps your growth with data-driven clarity.
-                  </p>
-                  <div className="flex gap-4 mt-4">
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-2 h-2 rounded-full bg-[#014751]"></div>
-                      <span className="text-[10px] font-bold text-gray-600 uppercase">Growth</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-2 h-2 rounded-full bg-[#014751]/30"></div>
-                      <span className="text-[10px] font-bold text-gray-600 uppercase">Target</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Mockup Chart Visual */}
-                <div className="absolute bottom-0 right-0 left-0 h-1/2 flex items-end px-8">
-                  <div className="w-full h-full flex items-end gap-1">
-                    {[40, 70, 45, 90, 65, 80, 55, 95, 75, 85, 60, 100].map((h, i) => (
-                      <div key={i} className="flex-1 bg-gradient-to-t from-[#014751]/40 to-transparent rounded-t-lg transition-all duration-1000 group-hover:from-[#014751]/60" style={{ height: `${h}%`, opacity: 0.2 + (i * 0.05) }}></div>
+                        <div className="h-2 rounded-full bg-gray-100">
+                          <div
+                            className={`h-2 rounded-full ${t.weak ? "bg-amber-400" : "bg-emerald-500"}`}
+                            style={{ width: `${t.score}%` }}
+                          />
+                        </div>
+                      </div>
                     ))}
                   </div>
-                  {/* Line Overlay */}
-                  <svg className="absolute left-0 bottom-[10%] w-full h-2/3 opacity-20" preserveAspectRatio="none">
-                    <path d="M0 100 Q 100 20, 200 80 T 400 30 T 600 70 T 800 10 T 1000 50" fill="none" stroke="#014751" strokeWidth="2" />
-                    <circle cx="400" cy="30" r="4" fill="#014751" />
-                  </svg>
-                </div>
-              </div>
 
-              {/* Card 2: Modular Learning (Small/Tall) */}
-              <div className="md:col-span-6 lg:col-span-4 md:row-span-2 bg-gray-900 border border-gray-800 rounded-[32px] p-8 flex flex-col justify-between group overflow-hidden min-h-[320px] sm:min-h-0">
-                <div className="relative z-10">
-                  <h3 className="text-xl font-bold text-white mb-4">Modular Mastery</h3>
-                  <div className="space-y-3 font-mono text-[10px] text-gray-400">
-                    <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-emerald-400">
-                      <span className="text-gray-500">01</span> .core-foundation {"{"} ... {"}"}
-                    </div>
-                    <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-emerald-400">
-                      <span className="text-gray-500">02</span> .admission-bridge {"{"} ... {"}"}
-                    </div>
-                    <div className="p-3 rounded-xl bg-[#014751]/40 border border-[#014751]/50 text-white group-hover:scale-105 transition-transform shadow-lg">
-                      <span className="text-white/60">03</span> .success-protocol {"{"} ... {"}"}
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-8 relative z-10">
-                  <p className="text-xs text-gray-500 mb-2 font-bold uppercase tracking-widest">Architecting Paths</p>
-                  <p className="text-sm text-gray-300">Defining clear success routes for every Nigerian scholar.</p>
-                </div>
-              </div>
-
-              {/* Card 3: Seamless Transition (Small) */}
-              <div className="md:col-span-6 lg:col-span-4 md:row-span-1 bg-[#F8F9FA] border border-gray-200/50 rounded-[32px] p-8 flex flex-col justify-center items-center text-center overflow-hidden group relative min-h-[220px] sm:min-h-0">
-                <div className="absolute top-4 right-6 flex gap-1">
-                  <div className="w-1 h-1 rounded-full bg-teal-500/30 animate-ping"></div>
-                  <div className="w-1 h-1 rounded-full bg-teal-500/20"></div>
-                </div>
-                <div className="text-5xl sm:text-6xl font-black text-gray-900 tracking-tighter group-hover:scale-110 transition-transform duration-500 blur-[0.5px] group-hover:blur-0">
-                  Fluid.
-                </div>
-                <div className="flex items-center gap-3 mt-4">
-                  <p className="text-[10px] text-gray-400 uppercase tracking-[0.2em] font-bold">Secondary</p>
-                  <svg className="w-4 h-4 text-[#014751]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M17 8l4 4m0 0l-4 4m4-4H3" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" /></svg>
-                  <p className="text-[10px] text-gray-400 uppercase tracking-[0.2em] font-bold">Tertiary</p>
-                </div>
-              </div>
-
-              {/* Card 4: Integrations (Small) */}
-              <div className="md:col-span-6 lg:col-span-4 md:row-span-1 bg-[#F8F9FA] border border-gray-200/50 rounded-[32px] p-8 flex flex-col justify-between group relative overflow-hidden min-h-[220px] sm:min-h-0">
-                {/* Decorative background grid/dots */}
-                <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#014751 1px, transparent 0)', backgroundSize: '15px 15px' }}></div>
-
-                <div className="flex flex-wrap gap-2.5 items-center relative z-10">
-                  <div className="w-10 h-10 rounded-xl bg-white shadow-sm border border-gray-100 flex flex-col items-center justify-center text-gray-900 group-hover:scale-110 transition-transform duration-500">
-                    <span className="font-black text-[9px] leading-tight">JAMB</span>
-                    <div className="w-1 h-1 bg-green-500 rounded-full mt-0.5"></div>
-                  </div>
-                  <div className="w-10 h-10 rounded-xl bg-white shadow-sm border border-gray-100 flex items-center justify-center text-[#014751] font-bold text-[9px] italic group-hover:scale-110 transition-transform delay-75 duration-500 leading-tight">WAEC</div>
-                  <div className="w-10 h-10 rounded-xl bg-white shadow-sm border border-gray-100 flex items-center justify-center text-gray-400 font-bold text-[9px] group-hover:scale-110 transition-transform delay-100 duration-500 opacity-60 leading-tight">NECO</div>
-                  <div className="w-10 h-10 rounded-xl bg-[#014751] flex items-center justify-center text-white group-hover:scale-110 transition-transform delay-150 duration-500 relative">
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" /></svg>
-                    <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white animate-pulse"></div>
-                  </div>
-                </div>
-                <div className="relative z-10">
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <h4 className="text-sm font-bold text-gray-900">Universal Sync</h4>
-                    <span className="text-[7px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full font-black uppercase tracking-tighter">API ACTIVE</span>
-                  </div>
-                  <p className="text-[10px] text-gray-500 font-bold leading-relaxed">Instant verification across JAMB, WAEC & Institutional databases.</p>
-                  <div className="mt-4 flex items-center gap-2">
-                    <div className="h-[2px] w-8 bg-gray-200 rounded-full overflow-hidden">
-                      <div className="h-full bg-green-500 w-2/3 animate-[shimmer_2s_infinite]"></div>
-                    </div>
-                    <span className="text-[8px] text-gray-400 font-bold uppercase tracking-widest">Last Synced: Just now</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 5: Profile/CMS (Small) */}
-              <div className="md:col-span-6 lg:col-span-4 md:row-span-1 bg-white border border-gray-100 rounded-[32px] p-6 relative overflow-hidden group shadow-sm hover:shadow-md transition-all duration-500 min-h-[220px] sm:min-h-0">
-                <div className="flex items-start justify-between mb-6">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[#014751] text-white flex items-center justify-center text-xs font-black border-2 border-white shadow-sm">
-                      {userName?.substring(0, 1) || 'G'}
-                    </div>
-                    <div>
-                      <p className="text-xs font-black text-gray-900">Hello, {userName || 'Guest'}</p>
-                      <p className="text-[9px] text-gray-400 font-black tracking-[0.1em] uppercase">Academic Hub Active</p>
-                    </div>
-                  </div>
-                  <div className="flex gap-1.5 pt-1">
-                    <div className="w-1.5 h-1.5 rounded-full bg-teal-500 shadow-[0_0_8px_rgba(20,184,166,0.6)] animate-pulse"></div>
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  <div className="bg-gray-50/80 rounded-2xl p-4 border border-gray-100">
-                    <div className="flex justify-between items-end mb-2">
-                      <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Total Progress</span>
-                      <span className="text-sm font-black text-[#014751]">87%</span>
-                    </div>
-                    <div className="h-1.5 w-full bg-gray-200 rounded-full overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-[#014751] to-teal-400 w-[87%] rounded-full shadow-inner"></div>
-                    </div>
+                  <div className="mt-6 rounded-xl bg-gray-50 p-4">
+                    <p className="text-sm font-semibold text-gray-900">Focus on quadratic equations today</p>
+                    <p className="mt-1 text-sm text-gray-600">You missed 6 of the last 10. Five short questions will help.</p>
                   </div>
 
-                  <div className="flex gap-2">
-                    <div className="flex-1 bg-gray-50/50 rounded-xl p-2.5 border border-gray-100 flex flex-col items-center">
-                      <span className="text-[8px] text-gray-400 font-bold uppercase mb-1 whitespace-nowrap">Missions Done</span>
-                      <span className="text-xs font-black text-gray-900">12/15</span>
-                    </div>
-                    <div className="flex-1 bg-[#014751]/5 rounded-xl p-2.5 border border-[#014751]/10 flex flex-col items-center">
-                      <span className="text-[8px] text-[#014751]/60 font-bold uppercase mb-1 whitespace-nowrap">Current Rank</span>
-                      <span className="text-xs font-black text-[#014751]">#4</span>
-                    </div>
-                  </div>
+                  <button
+                    onClick={() => setIsGetStartedOpen(true)}
+                    className="mt-5 w-full rounded-lg bg-[#014751] py-3 text-sm font-semibold text-white hover:bg-[#013a42] transition-colors"
+                  >
+                    Start practising
+                  </button>
                 </div>
-              </div>
-
-              {/* Card 6: Ride With Me (Large/Wide) */}
-              <div className="md:col-span-12 lg:col-span-12 bg-[#EFF6FF] border border-blue-100 rounded-[32px] p-6 sm:p-8 pb-10 sm:pb-12 relative overflow-hidden group shadow-sm hover:shadow-md transition-all duration-500 min-h-[260px] md:h-auto flex flex-col md:flex-row gap-6 justify-between">
-                {/* Left Side: Info */}
-                <div className="flex flex-col justify-between flex-1 relative z-10">
-                  <div>
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 text-[8px] font-black uppercase tracking-wider mb-3">
-                      🚗 Ride with Me
-                    </div>
-                    <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-2">Camp Transit Link Up</h3>
-                    <p className="text-gray-500 text-xs font-semibold leading-relaxed max-w-[320px]">
-                      Find corpers travelling the same route as you — form a pod, move to camp together, split the fare, and arrive safe. Works for the trip to camp, interstate travel, and the journey back home after camp.
-                    </p>
-                  </div>
-                  <div className="mt-6 flex items-center gap-3">
-                    <span className="text-[9px] font-mono text-blue-600 font-bold bg-white px-2 py-1.5 rounded-lg shadow-sm border border-blue-100/50">Verified Co-Travelers</span>
-                    <div className="flex -space-x-2">
-                      <div className="w-6 h-6 rounded-full border border-white bg-gray-200 overflow-hidden relative">
-                        <Image src="/images/one-one.png" fill alt="R1" className="object-cover animate-[pulse_3s_infinite]" />
-                      </div>
-                      <div className="w-6 h-6 rounded-full border border-white bg-gray-300 overflow-hidden relative">
-                        <Image src="/images/one-v-one.png" fill alt="R2" className="object-cover animate-[pulse_3s_infinite_1.5s]" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right Side: Travel Pod Widget */}
-                <div className="flex-1 min-w-[280px] bg-white/65 backdrop-blur-md rounded-2xl p-4 border border-blue-100/60 relative z-10 flex flex-col justify-between shadow-sm">
-                  <div>
-                    <div className="flex justify-between items-center mb-3">
-                      <span className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Active Pods</span>
-                      <span className="inline-flex items-center gap-1 text-[8px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full border border-green-100">
-                        <span className="w-1 h-1 rounded-full bg-green-500 animate-ping"></span> Live
-                      </span>
-                    </div>
-                    <div className="space-y-2">
-                      {/* Route 1 — To Camp */}
-                      <div className="flex items-center justify-between p-3 rounded-xl bg-blue-50/50 border border-blue-100/30 hover:bg-blue-50 transition-colors">
-                        <div className="flex items-center gap-2">
-                          <span className="text-lg">🏕️</span>
-                          <div>
-                            <p className="text-[10px] font-black text-gray-900 leading-tight">Departure State → NYSC Camp</p>
-                            <p className="text-[8px] text-gray-400 font-bold uppercase mt-0.5">To Camp · Pod Link Up</p>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-[8px] font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">Open</p>
-                        </div>
-                      </div>
-                      {/* Route 2 — Back Home */}
-                      <div className="flex items-center justify-between p-3 rounded-xl bg-purple-50/40 border border-purple-100/30 hover:bg-purple-50/70 transition-colors">
-                        <div className="flex items-center gap-2">
-                          <span className="text-lg">🏠</span>
-                          <div>
-                            <p className="text-[10px] font-black text-gray-900 leading-tight">NYSC Camp → Home State</p>
-                            <p className="text-[8px] text-gray-400 font-bold uppercase mt-0.5">Back Home · Pod Link Up</p>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-[8px] font-black text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">Open</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Pod CTA */}
-                  <div className="mt-3 pt-3 border-t border-blue-100/50 flex justify-between items-center">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs">👥</span>
-                      <span className="text-[9px] text-gray-500 font-bold uppercase">Split Fare · Travel as One</span>
-                    </div>
-                    <button className="text-[9px] font-black uppercase bg-[#014751] hover:bg-[#01373e] text-white px-3 py-1.5 rounded-lg shadow-sm hover:scale-105 transition-all">
-                      Find a Pod
-                    </button>
-                  </div>
-                </div>
-              </div>
-
+                <p className="mt-3 text-center text-xs text-white/50">Example of a daily practice plan in the app</p>
+              </motion.div>
             </div>
           </div>
         </section>
 
+        {/* Quick facts */}
+        <section className="border-b border-gray-100 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+            {[
+              { value: institutionCount !== null ? `${institutionCount.toLocaleString()}+` : "—", label: "Nigerian institutions listed" },
+              { value: "WAEC · NECO · JAMB", label: "Exam preparation" },
+              { value: "5 languages", label: "In the app" },
+              { value: "Free", label: "To get started" },
+            ].map((s) => (
+              <div key={s.label}>
+                <p className="text-2xl sm:text-3xl font-bold text-[#014751]">{s.value}</p>
+                <p className="mt-1 text-sm text-gray-500">{s.label}</p>
+              </div>
+            ))}
+          </div>
+        </section>
 
+        {/* The problem */}
+        <section data-suni-section="problem" className="py-20 sm:py-24 bg-white">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
+            <motion.div {...reveal}>
+              <p className="text-sm font-semibold text-[#014751] mb-3">Why SabiDub</p>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">School shouldn&apos;t be guesswork</h2>
+              <p className="mt-5 text-lg text-gray-600 leading-relaxed">
+                Picking the wrong subjects, missing a requirement or not knowing the cut-off mark can cost you a year.
+                SabiDub puts the information in one place and shows you what to do next.
+              </p>
+            </motion.div>
+          </div>
+        </section>
 
-
-        {/* Vision Section — problem narration */}
-        <section data-suni-section="problem" className="py-24 bg-white overflow-hidden">
+        {/* Who it's for */}
+        <section data-suni-section="whatwedo" className="py-20 sm:py-24 bg-gray-50 border-y border-gray-100">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col items-center justify-center text-center">
-              <div className="bg-[#014751]/5 px-4 py-1.5 rounded-full text-[10px] text-[#014751] font-bold uppercase tracking-widest border border-[#014751]/10 mb-8">
-                Our Vision
-              </div>
-              <h2 className="text-5xl sm:text-7xl md:text-8xl font-neonderthaw text-gray-900 tracking-tight leading-tight">
-                Prevent academic hurdle.
-              </h2>
-              <p className="mt-8 text-gray-500 max-w-2xl text-xl sm:text-2xl font-medium leading-relaxed">
-                Empowering Nigerian students through holistic wellness and academic excellence.
-                Your journey to success starts here.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Premium Benefits Section — secondary narration */}
-        <section data-suni-section="secondary" className="px-4 sm:px-6 py-16 sm:py-24 bg-white">
-          <div className="max-w-7xl mx-auto">
-            <div className="mb-12">
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4 tracking-tight">
-                Unlock Premium Benefits with
-                <br className="hidden sm:block" />
-                Our Advanced Features
-              </h2>
-              <p className="text-gray-500 max-w-2xl text-lg">
-                Simplify your educational journey with our easy-to-use, scalable SabiDub platform.
-                Built for Nigerian students, our tools make complex learning simple.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-
-              {/* Card 1: Pathways */}
-              <div className="md:col-span-4 bg-[#F8F9FA] rounded-[40px] p-8 sm:p-10 flex flex-col min-h-[420px] md:h-[480px] overflow-hidden relative border border-gray-100/50">
-                <div className="relative z-10">
-                  <h3 className="text-4xl font-bold text-gray-900 mb-4 tracking-tight">Pathways</h3>
-                  <p className="text-gray-500 text-base leading-relaxed max-w-[280px]">
-                    Dive into a <span className="font-bold text-gray-900">world of knowledge</span> tailored to your goals. Explore curated courses...
-                  </p>
-                </div>
-
-                <div className="absolute inset-x-0 bottom-0 top-[45%] px-4 pb-4">
-                  <div className="relative w-full h-full rounded-[30px] overflow-hidden shadow-sm">
-                    <Image src="/images/digital-evolution.png" alt="Pathways" fill className="object-cover" />
-
-                    {/* Tags Overlay - Matching the image design */}
-                    <div className="absolute bottom-6 left-0 right-0 flex justify-center items-center px-4">
-                      <div className="flex bg-white/40 backdrop-blur-md rounded-2xl p-1.5 gap-2 border border-white/20 shadow-xl">
-                        <span className="px-4 py-2 bg-white/90 text-gray-800 rounded-xl text-[10px] font-bold shadow-sm whitespace-nowrap">Coding</span>
-                        <span className="px-4 py-2 bg-white/90 text-gray-800 rounded-xl text-[10px] font-bold shadow-sm whitespace-nowrap">Design</span>
-                        <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center text-white flex-shrink-0">
-                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M14 5l7 7-7 7" />
-                          </svg>
-                        </div>
-                        <span className="px-4 py-2 bg-white/90 text-gray-800 rounded-xl text-[10px] font-bold shadow-sm whitespace-nowrap">Health</span>
-                      </div>
+            <SectionHeading
+              eyebrow="Who it's for"
+              title="One platform for every stage of your education"
+              text="Choose where you are today. SabiDub grows with you from secondary school to NYSC."
+            />
+            <div className="grid sm:grid-cols-2 gap-5 lg:gap-6">
+              {audiences.map((a, i) => {
+                const Icon = a.icon;
+                const external = a.href.startsWith("http");
+                return (
+                  <motion.div
+                    key={a.title}
+                    {...reveal}
+                    transition={{ duration: 0.5, delay: i * 0.05 }}
+                    className="flex flex-col rounded-2xl bg-white p-6 sm:p-8 ring-1 ring-gray-200 hover:ring-[#014751]/40 hover:shadow-lg transition-all"
+                  >
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E6F5EC] text-[#014751]">
+                      <Icon className="h-5 w-5" />
                     </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 2: 1 vs 1 World Challenge */}
-              <div className="md:col-span-4 bg-[#F8F9FA] rounded-[40px] p-8 sm:p-10 flex flex-col min-h-[420px] md:h-[480px] overflow-hidden border border-gray-100/50 group hover:border-[#014751]/20 transition-all duration-500">
-                <div className="relative z-10">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 text-[9px] font-bold uppercase tracking-wider mb-4">
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
-                    Live Competition
-                  </div>
-                  <h3 className="text-4xl font-bold text-gray-900 mb-4 tracking-tight">1 vs 1 World</h3>
-                  <p className="text-gray-500 text-base leading-relaxed">
-                    Challenge peers across <span className="font-bold text-gray-900">institutions, departments, and countries</span>. Real-time competitive learning at its peak.
-                  </p>
-                </div>
-
-                {/* Avatar Network Hub Visual */}
-                <div className="flex-1 flex items-center justify-center relative mt-12 scale-110">
-                  <div className="w-56 h-56 relative">
-                    {/* Central Avatar */}
-                    <div className="absolute inset-0 m-auto w-20 h-20 rounded-full border-[6px] border-white shadow-2xl z-20 overflow-hidden ring-4 ring-[#AFF8C8]/20">
-                      <Image src="/images/one-vs-one-center.png" alt="Avatar" fill className="object-cover" />
-                    </div>
-
-                    {/* Connecting Lines */}
-                    <svg className="absolute inset-0 w-full h-full text-gray-200" viewBox="0 0 100 100">
-                      <path d="M50 50 Q 30 30 15 15" stroke="currentColor" strokeWidth="0.5" fill="none" strokeDasharray="3 3" />
-                      <path d="M50 50 Q 80 40 90 25" stroke="currentColor" strokeWidth="0.5" fill="none" strokeDasharray="3 3" />
-                      <path d="M50 50 Q 20 60 10 80" stroke="currentColor" strokeWidth="0.5" fill="none" strokeDasharray="3 3" />
-                      <path d="M50 50 Q 85 70 95 85" stroke="currentColor" strokeWidth="0.5" fill="none" strokeDasharray="3 3" />
-                    </svg>
-
-                    {/* Surrounding Avatars with status icons */}
-                    <div className="absolute top-0 left-0 w-12 h-12 rounded-full border-4 border-white shadow-lg overflow-hidden bg-white">
-                      <Image src="/images/one-one.png" alt="M1" fill className="object-cover" />
-                    </div>
-                    <div className="absolute top-10 right-2 w-10 h-10 rounded-full border-4 border-white shadow-lg overflow-hidden bg-white">
-                      <Image src="/images/one-v-one.png" alt="M2" fill className="object-cover" />
-                    </div>
-                    <div className="absolute bottom-5 left-0 w-14 h-14 rounded-full border-4 border-white shadow-lg overflow-hidden bg-white transition-transform hover:scale-110">
-                      <Image src="/images/one-one-alt.png" alt="M3" fill className="object-cover" />
-                      <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-[#AFF8C8] rounded-full border-2 border-white flex items-center justify-center">
-                        <span className="text-[10px] saturate-150">✍️</span>
-                      </div>
-                    </div>
-                    <div className="absolute bottom-4 right-6 w-11 h-11 rounded-full border-4 border-white shadow-lg overflow-hidden bg-white">
-                      <Image src="/images/one-vs-one.png" alt="M4" fill className="object-cover" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 3: Discovery (Tall) */}
-              <div className="md:col-span-4 md:row-span-2 bg-[#F8F9FA] rounded-[40px] pt-12 overflow-hidden border border-gray-100/50 flex flex-col min-h-[600px] md:h-[984px]">
-                <div className="px-6 sm:px-10 text-center">
-                  <div className="flex items-center justify-between mb-10 sm:mb-20 bg-white shadow-sm px-4 py-3 rounded-2xl border border-gray-100">
-                    <span className="font-black text-gray-900 text-sm flex items-center gap-2">
-                      <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center text-white text-[10px]">
-                        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-                        </svg>
-                      </div>
-                      SabiDub Ambassador
-                    </span>
-                    <button className="text-gray-400">
-                      <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16m-7 6h7" />
-                      </svg>
-                    </button>
-                  </div>
-
-                  <div className="mb-6">
-                    <span className="px-4 py-1.5 bg-white shadow-sm border border-gray-100 text-gray-500 rounded-lg text-xs font-bold">Rebound <span className="text-black">C</span></span>
-                  </div>
-
-                  <h3 className="text-5xl font-bold text-gray-900 mb-6 leading-tight tracking-tight">Discover learning path</h3>
-                  <p className="text-gray-500 text-base mb-12 max-w-[240px] mx-auto leading-relaxed">
-                    Stay organized and on track with your <span className="font-bold text-gray-900">personalized</span> schedule.
-                  </p>
-
-                  {/* Search Bar Visual - Matching exactly */}
-                  <div className="relative max-w-[340px] mx-auto mb-20">
-                    <div className="w-full bg-white border border-gray-100 shadow-[0_10px_30px_rgba(0,0,0,0.08)] rounded-[20px] py-4 px-6 text-left text-gray-300 text-xs flex items-center justify-between">
-                      Search for education desire...
-                      <div className="w-10 h-10 bg-[#014751] rounded-xl flex items-center justify-center text-white transition-transform hover:scale-105">
-                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Topographic Waves Visual - Complex Green Style */}
-                <div className="mt-auto relative h-[300px] sm:h-[400px] md:h-[610px] w-full">
-                  <div className="absolute inset-0 z-0">
-                    <Image src="/images/discover-path.png" alt="Waves" fill className="object-cover object-bottom" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#40916C]/10 to-transparent"></div>
-                  </div>
-                  {/* Brand Badges at bottom */}
-                  <div className="absolute inset-x-0 bottom-12 px-10 flex justify-between items-center z-10 opacity-60">
-                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">Circus</span>
-                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">Mercury</span>
-                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">Remotemiro</span>
-                    <div className="w-6 h-6 rounded-full border-2 border-gray-400 flex items-center justify-center">B</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 4: Ecosystem Hub (Elections, Calendar, Study Circles) */}
-              <div className="md:col-span-8 bg-gradient-to-br from-[#E9C46A]/30 via-[#40916C]/20 to-[#AFF8C8]/40 rounded-[40px] p-8 sm:p-12 overflow-hidden border border-gray-100/30 min-h-[480px] md:h-[480px] relative group">
-                <div className="grid grid-cols-1 md:grid-cols-2 h-full relative z-10">
-                  <div className="flex flex-col justify-between py-4">
-                    <div>
-                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#014751]/10 text-[#014751] text-[10px] font-black uppercase tracking-wider mb-6">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#014751] animate-pulse"></span>
-                        Admin & Student Services
-                      </div>
-                      <h3 className="text-4xl sm:text-5xl md:text-6xl font-black text-[#014751] mb-6 sm:mb-8 leading-[1.1] tracking-tighter">Unified<br />Ecosystem</h3>
-                      <p className="text-[#014751]/80 text-xl leading-relaxed max-w-[400px]">
-                        Transparent <span className="font-bold text-[#014751]">Election Systems</span>, real-time <span className="font-bold text-[#014751]">Academic Calendars</span>, and collaborative <span className="font-bold text-[#014751]">Study Circles</span>. Everything you need to stay organized and engaged.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Floating UI Elements Overlay */}
-                  <div className="relative hidden md:block">
-                    {/* Calendar/Notification Card */}
-                    <div className="absolute top-0 -right-4 w-[340px] h-[220px] transform rotate-2 z-10 transition-transform hover:rotate-0 duration-500">
-                      <div className="bg-white rounded-3xl shadow-[0_30px_60px_rgba(0,0,0,0.12)] p-6 h-full border border-gray-100">
-                        <div className="flex justify-between items-center mb-4">
-                          <span className="text-[10px] font-black uppercase text-[#014751]/60 tracking-wider">Academic Calendar</span>
-                          <div className="w-8 h-8 rounded-full bg-orange-500/10 flex items-center justify-center text-orange-600">
-                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
-                          </div>
-                        </div>
-                        <h4 className="text-lg font-bold text-gray-900 mb-2">Upcoming Exam</h4>
-                        <p className="text-xs text-gray-500 mb-4">MTH 101 — Hall A &bull; Starts in 2 hours</p>
-                        <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
-                          <div className="h-full bg-orange-500 w-3/4"></div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Election System Card */}
-                    <div className="absolute -bottom-6 right-[120px] w-[280px] h-[260px] transform -rotate-6 z-20">
-                      <div className="bg-[#014751] rounded-3xl shadow-2xl p-6 h-full border border-white/10 text-white">
-                        <div className="flex items-center gap-3 mb-6">
-                          <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-xl">🗳️</div>
-                          <div>
-                            <p className="text-[10px] font-bold text-white/60 uppercase tracking-widest">Election Live</p>
-                            <h4 className="text-sm font-bold">SUG President</h4>
-                          </div>
-                        </div>
-                        <div className="space-y-4">
-                          <div className="flex justify-between items-center bg-white/5 p-3 rounded-xl border border-white/10">
-                            <span className="text-xs">Candidate A</span>
-                            <span className="text-xs font-bold">42%</span>
-                          </div>
-                          <div className="flex justify-between items-center bg-white/20 p-3 rounded-xl border border-white/20">
-                            <span className="text-xs">Candidate B</span>
-                            <span className="text-xs font-bold">58%</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Study Circle Bubbles */}
-                    <div className="absolute top-[180px] -right-10 flex flex-col gap-3 z-0 opacity-40 group-hover:opacity-100 transition-opacity">
-                      <div className="bg-white p-3 rounded-2xl shadow-xl flex items-center gap-3 border border-gray-100">
-                        <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                        <span className="text-[10px] font-bold text-gray-800">Study Circle: Physics Hub</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 5: Class Yearbooks & Magazines */}
-              <div className="md:col-span-4 bg-[#014751] rounded-[40px] p-8 sm:p-10 flex flex-col min-h-[420px] md:h-[480px] overflow-hidden relative group">
-                <div className="relative z-20">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white text-[9px] font-bold uppercase tracking-wider mb-4 border border-white/20">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#AFF8C8]"></span>
-                    Preserve Memories
-                  </div>
-                  <h3 className="text-4xl font-bold text-white mb-4 tracking-tight">Magazines</h3>
-                  <p className="text-white/70 text-base leading-relaxed">
-                    Store and share your <span className="font-bold text-white">Class Yearbooks</span> and faculty magazines. Safeguarding your most precious academic milestones.
-                  </p>
-                </div>
-
-                <div className="absolute inset-x-0 bottom-0 top-[40%] flex items-end justify-center px-6">
-                  <div className="relative w-full h-[80%] bg-white/5 rounded-t-[32px] border-x border-t border-white/10 backdrop-blur-sm p-4 overflow-hidden transform group-hover:translate-y-2 transition-transform duration-500">
-                    <div className="w-full h-full rounded-2xl bg-gradient-to-br from-white/10 to-transparent relative p-4 flex flex-col justify-between">
-                      <div className="space-y-2">
-                        <div className="h-1.5 w-12 bg-[#AFF8C8]/40 rounded-full"></div>
-                        <div className="h-1.5 w-20 bg-white/20 rounded-full"></div>
-                      </div>
-                      <div className="relative h-24 w-full rounded-xl overflow-hidden border border-white/5">
-                        <Image src="/images/magazine-packed.png" alt="Magazine" fill className="object-cover opacity-50 transition-opacity group-hover:opacity-80" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Decorative particles */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-[#AFF8C8] rounded-full blur-[100px] opacity-10 pointer-events-none"></div>
-              </div>
-
-              {/* Card 6: Institutional Hubs */}
-              <div className="md:col-span-8 bg-[#F8F9FA] rounded-[40px] p-8 sm:p-12 overflow-hidden border border-gray-100/30 min-h-[420px] md:h-[480px] relative group shadow-sm hover:shadow-xl transition-all duration-500">
-                <div className="relative z-10 flex flex-col h-full justify-between">
-                  <div>
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#014751]/10 text-[#014751] text-[9px] font-bold uppercase tracking-wider mb-6">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#014751]"></span>
-                      Unified Connectivity
-                    </div>
-                    <h3 className="text-4xl sm:text-5xl font-black text-gray-900 mb-6 tracking-tight">Department &<br />School Hubs</h3>
-                    <p className="text-gray-500 text-lg leading-relaxed max-w-[380px]">
-                      Bridge the communication gap. Dedicated digital spaces for <span className="font-bold text-gray-900">Schools, Departments, and Institutions</span> to collaborate and share resources locally and globally.
-                    </p>
-                  </div>
-
-                  <div className="flex gap-4 mt-8">
-                    <div className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-[#014751]/5 flex items-center justify-center">🏫</div>
-                      <span className="text-xs font-bold text-gray-700">Inter-school</span>
-                    </div>
-                    <div className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-[#014751]/5 flex items-center justify-center">🏢</div>
-                      <span className="text-xs font-bold text-gray-700">Departments</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Background visual element */}
-                <div className="absolute top-12 right-12 opacity-10 group-hover:opacity-20 transition-opacity">
-                  <svg width="200" height="200" viewBox="0 0 24 24" fill="none" stroke="#014751" strokeWidth="0.5">
-                    <circle cx="12" cy="12" r="10" />
-                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                    <path d="M2 12h20" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Partners Section — partners narration */}
-        <section data-suni-section="partners" className="px-4 sm:px-6 py-24 bg-white relative z-10 border-t border-gray-100">
-          <div className="max-w-7xl mx-auto">
-            <div className="mb-16">
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-6 tracking-tight" suppressHydrationWarning>Backed by strong global partners</h2>
-              <p className="text-gray-500 max-w-2xl text-lg leading-relaxed">
-                SabiDub is supported by notable investors as well as some of the best education and technology companies on the planet.
-              </p>
-            </div>
-
-            <div className="flex overflow-x-auto gap-8 pb-8 no-scrollbar snap-x snap-mandatory">
-              <motion.div variants={fadeInUp} initial="initial" whileInView="animate" viewport={{ once: true }} className="flex-shrink-0 w-[85vw] sm:w-[450px] snap-start bg-[#F8F9FA] p-10 rounded-[40px] border border-gray-100/50 hover:border-[#014751]/20 transition-all group">
-                <div className="h-12 relative mb-10 flex items-center">
-                  <Image src="/images/difinito.png" alt="Difinito" width={120} height={40} className="object-contain transition-all" />
-                </div>
-                <p className="text-gray-600 mb-12 leading-relaxed text-sm font-medium">
-                  SabiDub is a visionary platform that bridges the gap for Nigerian students. We are proud to support their efforts in enhancing educational accessibility.
-                </p>
-                <div className="flex items-center gap-4 mt-auto">
-                  <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-white shadow-md bg-white">
-                    <Image src="/images/founder.jpg" alt="Founder" fill className="object-cover" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-gray-900 text-sm">Founder</h4>
-                    <p className="text-[10px] uppercase tracking-wider font-extrabold text-[#014751]">Hamman Dlama</p>
-                  </div>
-                </div>
-              </motion.div>
-
-              <motion.div variants={fadeInUp} initial="initial" whileInView="animate" viewport={{ once: true }} transition={{ delay: 0.1 }} className="flex-shrink-0 w-[85vw] sm:w-[450px] snap-start bg-[#F8F9FA] p-10 rounded-[40px] border border-gray-100/50 hover:border-[#014751]/20 transition-all group">
-                <div className="h-12 relative mb-10 flex items-center">
-                  <span className="font-black text-gray-900 text-2xl tracking-tighter transition-all">Dr. Oghogho <span className="text-[#014751]">Garrick</span></span>
-                </div>
-                <p className="text-gray-600 mb-12 leading-relaxed text-sm font-medium">
-                  Providing structural transformation by sponsoring 10,000 students in Edo State. Committed to restoring hope and empowering the next generation through SabiDub.
-                </p>
-                <div className="flex items-center gap-4 mt-auto">
-                  <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-white shadow-md bg-white">
-                    <Image src="/images/taiye-garrick.jpeg" alt="Dr. Oghogho Taiye Garrick" fill className="object-cover" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-gray-900 text-sm">Strategic Partner</h4>
-                    <p className="text-[10px] uppercase tracking-wider font-extrabold text-[#014751]">Dr. Oghogho Taiye Garrick (PhD)</p>
-                  </div>
-                </div>
-              </motion.div>
-
-              <motion.div variants={fadeInUp} initial="initial" whileInView="animate" viewport={{ once: true }} transition={{ delay: 0.2 }} className="flex-shrink-0 w-[85vw] sm:w-[450px] snap-start bg-[#F8F9FA] p-10 rounded-[40px] border border-gray-100/50 hover:border-[#014751]/20 transition-all group">
-                <div className="h-12 relative mb-10 flex items-center">
-                  <Image src="/images/thevoice2u.png" alt="Voice2u" width={140} height={40} className="object-contain transition-all" />
-                </div>
-                <p className="text-gray-600 mb-12 leading-relaxed text-sm font-medium">
-                  The future of education is digital. SabiDub is at the forefront of this change, and we are excited to be part of their journey in transforming student lives.
-                </p>
-                <div className="flex items-center gap-4 mt-auto">
-                  <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-white shadow-md bg-white">
-                    <Image src="/images/one-one-alt.png" alt="CEO" fill className="object-cover" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-gray-900 text-sm">CEO</h4>
-                    <p className="text-[10px] uppercase tracking-wider font-extrabold text-[#014751]">Voice2u</p>
-                  </div>
-                </div>
-              </motion.div>
-
-              <motion.div variants={fadeInUp} initial="initial" whileInView="animate" viewport={{ once: true }} transition={{ delay: 0.3 }} className="flex-shrink-0 w-[85vw] sm:w-[450px] snap-start bg-[#F8F9FA] p-10 rounded-[40px] border border-gray-100/50 hover:border-[#014751]/20 transition-all group">
-                <div className="h-12 relative mb-10 flex items-center">
-                  <Image src="/images/facesta.png" alt="Facesta" width={120} height={40} className="object-contain transition-all" />
-                </div>
-                <p className="text-gray-600 mb-12 leading-relaxed text-sm font-medium">
-                  SabiDub is redefining how students prepare for their future. We are proud to be part of this transformation in the Nigerian educational ecosystem.
-                </p>
-                <div className="flex items-center gap-4 mt-auto">
-                  <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-white shadow-md bg-white">
-                    <Image src="/images/jnr.jpg" alt="CEO" fill className="object-cover" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-gray-900 text-sm">Facesta</h4>
-                    <p className="text-[10px] uppercase tracking-wider font-extrabold text-[#014751]">CEO & Founder</p>
-                  </div>
-                </div>
-              </motion.div>
-
-              <motion.div variants={fadeInUp} initial="initial" whileInView="animate" viewport={{ once: true }} transition={{ delay: 0.4 }} className="flex-shrink-0 w-[85vw] sm:w-[450px] snap-start bg-[#F8F9FA] p-10 rounded-[40px] border border-gray-100/50 hover:border-[#014751]/20 transition-all group">
-                <div className="h-12 relative mb-10 flex items-center">
-                  <Image src="/images/melab.png" alt="MELAB" width={120} height={40} className="object-contain transition-all" />
-                </div>
-                <p className="text-gray-600 mb-12 leading-relaxed text-sm font-medium">
-                  The innovation SabiDub brings to the table is exactly what the education sector needs. Their commitment to student success is unparalleled.
-                </p>
-                <div className="flex items-center gap-4 mt-auto">
-                  <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-white shadow-md bg-white">
-                    <Image src="/images/abafoni.jpg" alt="CEO" fill className="object-cover" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-gray-900 text-sm">Founder/CEO</h4>
-                    <p className="text-[10px] uppercase tracking-wider font-extrabold text-[#014751] leading-tight">Abafoni Jesse Jackson</p>
-                  </div>
-                </div>
-              </motion.div>
-
-              <motion.div variants={fadeInUp} initial="initial" whileInView="animate" viewport={{ once: true }} transition={{ delay: 0.5 }} className="flex-shrink-0 w-[85vw] sm:w-[450px] snap-start bg-[#F8F9FA] p-10 rounded-[40px] border border-gray-100/50 hover:border-[#014751]/20 transition-all group">
-                <div className="h-12 relative mb-10 flex items-center">
-                  <span className="font-black text-gray-900 text-3xl tracking-tighter transition-all">Venndoor</span>
-                </div>
-                <p className="text-gray-600 mb-12 leading-relaxed text-sm font-medium">
-                  SabiDub&apos;s ecosystem is perfectly positioned to capture the next wave of digital transformation in African education. We believe in their vision.
-                </p>
-                <div className="flex items-center gap-4 mt-auto">
-                  <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-white shadow-md bg-white">
-                    <Image src="/images/IMG_5562.JPG" alt="CEO" fill className="object-cover" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-gray-900 text-sm">Founder/CEO</h4>
-                    <p className="text-[10px] uppercase tracking-wider font-extrabold text-[#014751]">Ijeaku Valentine Kelechi</p>
-                  </div>
-                </div>
-              </motion.div>
-            </div>
-          </div>
-        </section>
-
-        {/* Digital Ecosystem Section — Styled after modern value-prop editorial layout */}
-        <section data-suni-section="schooltools" className="px-4 sm:px-6 lg:px-12 py-24 bg-white relative overflow-hidden border-t border-gray-100">
-          <div className="max-w-7xl xl:max-w-[1560px] mx-auto">
-            {/* Top Tag & Scroll Controls */}
-            <div className="flex items-center justify-between">
-              <span className="border border-gray-900 px-3 py-1 rounded-none text-[11px] font-mono uppercase tracking-widest text-gray-900 font-medium">
-                OUR NETWORK
-              </span>
-
-              {/* Scroll Navigation Arrows */}
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => scrollPortals('left')}
-                  className="w-10 h-10 rounded-none border border-gray-300 bg-white shadow-sm hover:border-gray-900 flex items-center justify-center text-gray-700 hover:text-black transition-all active:scale-95"
-                  aria-label="Scroll left"
-                >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollPortals('right')}
-                  className="w-10 h-10 rounded-none border border-gray-300 bg-white shadow-sm hover:border-gray-900 flex items-center justify-center text-gray-700 hover:text-black transition-all active:scale-95"
-                  aria-label="Scroll right"
-                >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            {/* Subtle Divider */}
-            <div className="w-full h-px bg-gray-200 my-8"></div>
-
-            {/* Two-column Header */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-14">
-              <div className="lg:col-span-8">
-                <h2 className="text-3xl sm:text-5xl md:text-6xl font-normal text-gray-900 tracking-tight leading-[1.1]">
-                  Structure and clarity across every educational journey
-                </h2>
-              </div>
-              <div className="lg:col-span-4 lg:pl-6">
-                <p className="text-gray-500 text-base sm:text-lg leading-relaxed font-normal">
-                  SabiDub replaces fragmented workflows with a structured, connected ecosystem designed specifically for African education.
-                </p>
-              </div>
-            </div>
-
-            {/* Horizontal Scrollable Cards */}
-            <div
-              ref={portalsScrollRef}
-              className="flex overflow-x-auto gap-6 sm:gap-8 pb-8 no-scrollbar snap-x snap-mandatory scroll-smooth -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
-            >
-              {/* Card 1: School Management */}
-              <Link
-                href="https://portal.sabidub.com/auth/school/signin"
-                className="group flex-shrink-0 w-[85vw] sm:w-[380px] md:w-[420px] lg:w-[450px] xl:w-[470px] snap-start flex flex-col"
-              >
-                {/* Visual Canvas (Real image with dark overlay & no border radius) */}
-                <div className="w-full h-[400px] sm:h-[440px] rounded-none relative overflow-hidden p-6 sm:p-8 flex items-center justify-center shadow-sm group-hover:shadow-xl transition-all duration-500 bg-black">
-                  <Image
-                    src="/images/school image.jpg"
-                    alt="School Management"
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-700"
-                  />
-                  <div className="absolute inset-0 bg-black/60 z-0"></div>
-
-                  {/* Floating White Widget */}
-                  <div className="w-full max-w-[320px] bg-white rounded-md p-5 shadow-2xl relative z-10 border border-white/60">
-                    <div className="flex justify-between items-center text-xs text-gray-700 font-medium mb-4">
-                      <span>School Management</span>
-                      <span className="text-gray-400 font-bold tracking-widest">⋮</span>
-                    </div>
-
-                    <div className="flex items-baseline gap-2 mb-3">
-                      <span className="text-3xl font-bold text-gray-900 tracking-tight">365</span>
-                      <span className="text-[11px] font-semibold text-emerald-600 flex items-center">
-                        ↗ 142 records active
-                      </span>
-                    </div>
-
-                    {/* Segmented Progress Bar */}
-                    <div className="flex items-center gap-1 mb-4 h-3 w-full">
-                      {[...Array(24)].map((_, i) => (
-                        <div
-                          key={i}
-                          className={`flex-1 h-full rounded-none ${i < 15 ? 'bg-orange-500' : 'bg-gray-200'
-                            }`}
-                        ></div>
+                    <h3 className="mt-5 text-xl font-bold">{a.title}</h3>
+                    <p className="mt-2 text-gray-600 leading-relaxed">{a.text}</p>
+                    <ul className="mt-5 space-y-2 flex-1">
+                      {a.points.map((p) => (
+                        <li key={p} className="flex items-start gap-2 text-sm text-gray-700">
+                          <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#014751]" /> {p}
+                        </li>
                       ))}
-                    </div>
+                    </ul>
+                    <a
+                      href={a.href}
+                      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#014751] hover:gap-2.5 transition-all"
+                    >
+                      {a.cta} <ArrowRight className="h-4 w-4" />
+                    </a>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
 
-                    {/* Bottom Breakdown stats */}
-                    <div className="flex items-center justify-between text-[11px] text-gray-500 font-medium pt-2 border-t border-gray-100">
-                      <span>• 120 Intake</span>
-                      <span>• 200 Active</span>
-                      <span>45 Alumni</span>
-                    </div>
+        {/* How it works */}
+        <section data-suni-section="secondary" className="py-20 sm:py-24 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <SectionHeading eyebrow="How it works" title="Start in three simple steps" center />
+            <div className="grid md:grid-cols-3 gap-6">
+              {steps.map((s, i) => (
+                <motion.div key={s.title} {...reveal} transition={{ duration: 0.5, delay: i * 0.08 }} className="relative rounded-2xl border border-gray-200 p-7">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#014751] text-sm font-bold text-white">{i + 1}</span>
+                  <h3 className="mt-5 text-lg font-bold">{s.title}</h3>
+                  <p className="mt-2 text-gray-600 leading-relaxed">{s.text}</p>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Features */}
+        <section data-suni-section="tertiary" className="py-20 sm:py-24 bg-[#012a30] text-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="mb-12 sm:mb-14 max-w-2xl">
+              <p className="text-sm font-semibold text-[#AFF8C8] mb-3">What you get</p>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Everything you need to study and stay organised</h2>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/10">
+              {features.map((f) => {
+                const Icon = f.icon;
+                return (
+                  <div key={f.title} className="bg-[#012a30] p-6 sm:p-7">
+                    <Icon className="h-6 w-6 text-[#AFF8C8]" />
+                    <h3 className="mt-4 font-semibold">{f.title}</h3>
+                    <p className="mt-2 text-sm text-white/65 leading-relaxed">{f.text}</p>
                   </div>
-                </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
 
-                {/* Typography Below Visual */}
-                <div className="mt-5">
-                  <h3 className="text-xl sm:text-2xl font-semibold text-gray-900 tracking-tight group-hover:text-[#014751] transition-colors flex items-center justify-between">
-                    <span>Structured school management</span>
-                    <span className="text-gray-400 group-hover:text-[#014751] group-hover:translate-x-1 transition-all text-lg">→</span>
-                  </h3>
-                  <p className="text-gray-500 text-sm sm:text-base leading-relaxed mt-2 font-normal">
-                    Standardize how institutions manage student records, academic calendars, and institutional analytics with precision.
-                  </p>
-                </div>
-              </Link>
-
-              {/* Card 2: Ambassador Hub */}
-              <Link
-                href="https://portal.sabidub.com/ambassador/login"
-                className="group flex-shrink-0 w-[85vw] sm:w-[380px] md:w-[420px] lg:w-[450px] xl:w-[470px] snap-start flex flex-col"
-              >
-                {/* Visual Canvas (Real image with dark overlay & no border radius) */}
-                <div className="w-full h-[400px] sm:h-[440px] rounded-none relative overflow-hidden p-6 sm:p-8 flex items-center justify-center shadow-sm group-hover:shadow-xl transition-all duration-500 bg-black">
-                  <Image
-                    src="/images/ambassador.jpg"
-                    alt="Ambassadorship Program"
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-700"
-                  />
-                  <div className="absolute inset-0 bg-black/60 z-0"></div>
-
-                  {/* Floating Dark Widget */}
-                  <div className="w-full max-w-[280px] bg-[#161C24]/95 backdrop-blur-md rounded-md p-5 shadow-2xl relative z-10 border border-white/10 text-white">
-                    <div className="flex justify-between items-center text-xs text-gray-300 font-medium mb-3">
-                      <span className="flex items-center gap-1">Campus Hub ▾</span>
-                      <span className="text-[10px] text-gray-400">1-7 Apr</span>
-                    </div>
-
-                    <div className="flex justify-center my-2">
-                      <span className="bg-emerald-950/80 text-emerald-300 text-[10px] font-bold px-2.5 py-0.5 rounded-none border border-emerald-500/30">
-                        365 cycles
-                      </span>
-                    </div>
-
-                    {/* Dotted threshold line & Bar Graph */}
-                    <div className="relative pt-4 pb-2 border-t border-dashed border-yellow-500/40 mt-1">
-                      <div className="flex items-end justify-between h-20 px-2 gap-3">
-                        <div className="w-8 h-10 bg-white/10 rounded-none"></div>
-                        <div className="w-10 h-16 bg-gradient-to-t from-emerald-600 to-emerald-400 rounded-none relative overflow-hidden">
-                          <div className="absolute inset-0 opacity-40 bg-[repeating-linear-gradient(45deg,transparent,transparent_2px,#000_2px,#000_4px)]"></div>
-                        </div>
-                        <div className="w-8 h-8 bg-white/10 rounded-none"></div>
-                        <div className="w-8 h-12 bg-white/10 rounded-none"></div>
-                      </div>
-                      <div className="flex justify-between text-[9px] text-gray-400 font-mono px-2 pt-1">
-                        <span>Tue</span>
-                        <span className="text-white font-bold">Wed</span>
-                        <span>Thur</span>
-                        <span>Fri</span>
-                      </div>
-                    </div>
-
-                    <p className="text-center text-[11px] text-gray-300 font-medium mt-2">
-                      34.4% on track
-                    </p>
-                  </div>
-                </div>
-
-                {/* Typography Below Visual */}
-                <div className="mt-5">
-                  <h3 className="text-xl sm:text-2xl font-semibold text-gray-900 tracking-tight group-hover:text-[#014751] transition-colors flex items-center justify-between">
-                    <span>Ambassadorship program</span>
-                    <span className="text-gray-400 group-hover:text-[#014751] group-hover:translate-x-1 transition-all text-lg">→</span>
-                  </h3>
-                  <p className="text-gray-500 text-sm sm:text-base leading-relaxed mt-2 font-normal">
-                    Track student leadership progress, campus outreach milestones, and active network impact in real-time.
-                  </p>
-                </div>
-              </Link>
-
-              {/* Card 3: Student Network */}
-              <Link
-                href="/services"
-                className="group flex-shrink-0 w-[85vw] sm:w-[380px] md:w-[420px] lg:w-[450px] xl:w-[470px] snap-start flex flex-col"
-              >
-                {/* Visual Canvas (Real image with dark overlay & no border radius) */}
-                <div className="w-full h-[400px] sm:h-[440px] rounded-none relative overflow-hidden p-6 sm:p-8 flex items-center justify-center shadow-sm group-hover:shadow-xl transition-all duration-500 bg-black">
-                  <Image
-                    src="/images/IMG_5599.JPG"
-                    alt="Student Network"
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-700"
-                  />
-                  <div className="absolute inset-0 bg-black/60 z-0"></div>
-
-                  {/* Overlapping Avatars & Speech Tag */}
-                  <div className="flex flex-col items-center relative z-10">
-                    <div className="bg-white text-gray-900 text-[10px] font-bold px-3 py-1 rounded-none shadow-lg mb-4 flex items-center gap-1.5 animate-bounce">
-                      <span>Suni Gin</span>
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    </div>
-
-                    <div className="flex items-center -space-x-3 sm:-space-x-4">
-                      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-white/80 shadow-xl bg-gradient-to-br from-emerald-500 to-[#014751] flex items-center justify-center text-white relative z-40">
-                        <User className="w-7 h-7 sm:w-8 sm:h-8" />
-                      </div>
-                      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-white/80 shadow-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white relative z-30">
-                        <UserCheck className="w-7 h-7 sm:w-8 sm:h-8" />
-                      </div>
-                      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-white/80 shadow-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white relative z-20">
-                        <GraduationCap className="w-7 h-7 sm:w-8 sm:h-8" />
-                      </div>
-                      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-white/80 shadow-xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center text-white relative z-10">
-                        <Users className="w-7 h-7 sm:w-8 sm:h-8" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Typography Below Visual */}
-                <div className="mt-5">
-                  <h3 className="text-xl sm:text-2xl font-semibold text-gray-900 tracking-tight group-hover:text-[#014751] transition-colors flex items-center justify-between">
-                    <span>Seamless peer coordination</span>
-                    <span className="text-gray-400 group-hover:text-[#014751] group-hover:translate-x-1 transition-all text-lg">→</span>
-                  </h3>
-                  <p className="text-gray-500 text-sm sm:text-base leading-relaxed mt-2 font-normal">
-                    Connect across Countries, Schools, and Departments. Participate in real-time 1vs1 competitions and institutional hubs.
-                  </p>
-                </div>
-              </Link>
-
-              {/* Card 4: NYSC Portal */}
+        {/* NYSC highlight */}
+        <section data-suni-section="yearbook" className="py-20 sm:py-24 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+            <motion.div {...reveal} className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-gray-100">
+              <Image src="/images/digital-nysc.jpg" alt="NYSC corps members" fill className="object-cover" />
+            </motion.div>
+            <motion.div {...reveal}>
+              <p className="text-sm font-semibold text-[#014751] mb-3">For corps members</p>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Your NYSC year, organised</h2>
+              <p className="mt-4 text-lg text-gray-600 leading-relaxed">
+                Create your digital corps profile, appear in your platoon yearbook, and find corpers travelling the same
+                route so you can share the trip to camp and back home safely.
+              </p>
+              <ul className="mt-6 space-y-3">
+                {["Digital passport and yearbook page", "Travel pods: move to camp together and split the fare", "Platoon budgets and announcements"].map((p) => (
+                  <li key={p} className="flex items-start gap-3 text-gray-700">
+                    <Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#014751]" /> {p}
+                  </li>
+                ))}
+              </ul>
               <Link
                 href="/nysc"
-                className="group flex-shrink-0 w-[85vw] sm:w-[380px] md:w-[420px] lg:w-[450px] xl:w-[470px] snap-start flex flex-col"
+                className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#014751] px-6 py-3 font-semibold text-white hover:bg-[#013a42] transition-colors"
               >
-                {/* Visual Canvas (Real image with dark overlay & no border radius) */}
-                <div className="w-full h-[400px] sm:h-[440px] rounded-none relative overflow-hidden p-6 sm:p-8 flex items-center justify-center shadow-sm group-hover:shadow-xl transition-all duration-500 bg-black">
-                  <Image
-                    src="/images/digital nysc.jpg"
-                    alt="NYSC Portal"
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-700"
-                  />
-                  <div className="absolute inset-0 bg-black/60 z-0"></div>
-
-                  {/* Floating Digital Passport / Certificate Card */}
-                  <div className="w-full max-w-[290px] bg-[#0E1E1C]/95 backdrop-blur-md rounded-md p-5 shadow-2xl relative z-10 border border-emerald-500/20 text-white">
-                    <div className="flex justify-between items-center text-xs text-emerald-300 font-semibold mb-3">
-                      <span>NYSC Hub</span>
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                    </div>
-
-                    <div className="flex items-center gap-3 p-3 rounded-none bg-white/5 border border-white/10 mb-3">
-                      <div className="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 text-lg">
-                        🎓
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-white">Corps Member Passport</p>
-                        <p className="text-[10px] text-emerald-400 font-mono">ID: NYSC-NG-2026</p>
-                      </div>
-                    </div>
-
-                    <div className="flex justify-between items-center text-[11px] text-gray-400 pt-1">
-                      <span>Platoon Directive</span>
-                      <span className="text-emerald-300 font-bold">Verified ✓</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Typography Below Visual */}
-                <div className="mt-5">
-                  <h3 className="text-xl sm:text-2xl font-semibold text-gray-900 tracking-tight group-hover:text-[#014751] transition-colors flex items-center justify-between">
-                    <span>Corps Member Digital Passport</span>
-                    <span className="text-gray-400 group-hover:text-[#014751] group-hover:translate-x-1 transition-all text-lg">→</span>
-                  </h3>
-                  <p className="text-gray-500 text-sm sm:text-base leading-relaxed mt-2 font-normal">
-                    Connect on Served & Serving Corp Members Yearbook, generate digital profile passports, and launch platoon directives seamlessly.
-                  </p>
-                </div>
+                Create your NYSC profile <ArrowRight className="h-4 w-4" />
               </Link>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Schools */}
+        <section data-suni-section="schooltools" className="py-20 sm:py-24 bg-gray-50 border-y border-gray-100">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+            <motion.div {...reveal} className="order-2 lg:order-1">
+              <p className="text-sm font-semibold text-[#014751] mb-3">For schools</p>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Run your school from one dashboard</h2>
+              <p className="mt-4 text-lg text-gray-600 leading-relaxed">
+                Keep student records, publish results, plan timetables and run secure elections. Your students get
+                everything on their phones.
+              </p>
+              <div className="mt-8 flex flex-col sm:flex-row gap-3">
+                <a
+                  href="https://portal.sabidub.com/auth/school/signin"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#014751] px-6 py-3 font-semibold text-white hover:bg-[#013a42] transition-colors"
+                >
+                  Sign in as a school <ArrowRight className="h-4 w-4" />
+                </a>
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-6 py-3 font-semibold text-gray-900 hover:border-gray-400 transition-colors"
+                >
+                  Talk to our team
+                </Link>
+              </div>
+              <p className="mt-6 text-sm text-gray-500">
+                Want to represent SabiDub on your campus?{" "}
+                <Link href="/ambassador" className="font-semibold text-[#014751] hover:underline">
+                  Become an ambassador
+                </Link>
+              </p>
+            </motion.div>
+            <motion.div {...reveal} className="order-1 lg:order-2 relative aspect-[4/3] overflow-hidden rounded-2xl bg-gray-100">
+              <Image src="/images/school-image.jpg" alt="Students in a classroom" fill className="object-cover" />
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Partners */}
+        <section data-suni-section="partners" className="py-20 sm:py-24 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <SectionHeading
+              eyebrow="Partners"
+              title="Supported by people who believe in Nigerian students"
+              text="SabiDub is backed by education and technology partners who share our goal."
+            />
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {partners.map((p) => (
+                <motion.figure key={p.person} {...reveal} className="flex flex-col rounded-2xl bg-gray-50 p-6 sm:p-7 ring-1 ring-gray-100">
+                  <div className="h-10 flex items-center">
+                    {p.logo ? (
+                      <Image src={p.logo} alt={p.name} width={120} height={40} className="h-8 w-auto object-contain" />
+                    ) : (
+                      <span className="text-xl font-bold tracking-tight">{p.name}</span>
+                    )}
+                  </div>
+                  <blockquote className="mt-5 flex-1 text-gray-700 leading-relaxed">&ldquo;{p.quote}&rdquo;</blockquote>
+                  <figcaption className="mt-6 flex items-center gap-3">
+                    <div className="relative h-10 w-10 overflow-hidden rounded-full bg-white ring-2 ring-white">
+                      <Image src={p.photo} alt={p.person} fill className="object-cover" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold">{p.person}</p>
+                      <p className="text-xs text-gray-500">{p.role}</p>
+                    </div>
+                  </figcaption>
+                </motion.figure>
+              ))}
             </div>
           </div>
         </section>
 
-
-        {/* Blog/Featured Articles Section — community narration */}
-        <section data-suni-section="community" className="py-20 bg-gray-50/50 overflow-hidden">
+        {/* Blog */}
+        <section data-suni-section="community" className="py-20 sm:py-24 bg-gray-50 border-t border-gray-100">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-end mb-12">
+            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
               <div>
-                <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-[#0F2830]">
-                  Featured <span className="text-[#014751] italic font-serif">Articles</span>
-                </h2>
-                <p className="mt-2 text-gray-500 font-medium">Insights and guides from our expert educators</p>
+                <p className="text-sm font-semibold text-[#014751] mb-3">From the blog</p>
+                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Guides and tips for students</h2>
               </div>
-              <Link
-                href="/blog"
-                className="hidden sm:flex items-center gap-2 px-6 py-3 bg-white border border-gray-100 rounded-full shadow-sm hover:shadow-md transition-all group"
-              >
-                <span className="text-sm font-bold text-gray-700">See All Articles</span>
-                <div className="w-6 h-6 rounded-full bg-[#014751]/10 flex items-center justify-center group-hover:bg-[#014751] transition-colors">
-                  <svg className="w-3 h-3 text-[#014751] group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" />
-                  </svg>
-                </div>
+              <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#014751] hover:gap-2.5 transition-all">
+                See all articles <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
-          </div>
 
-
-          {/* Horizontal Scroll Carousel */}
-          <div className="relative group/carousel w-full max-w-[1460px] mx-0 md:mx-auto md:mr-0 pl-4 sm:pl-6 md:pl-0">
             {loadingPosts ? (
-              <div className="flex justify-center items-center py-20 w-full">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#014751]"></div>
+              <div className="grid md:grid-cols-3 gap-6">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="h-80 rounded-2xl bg-gray-200/70 animate-pulse" />
+                ))}
               </div>
             ) : featuredPosts.length > 0 ? (
-              <div
-                className="flex gap-4 md:gap-6 pb-8 overflow-x-auto snap-x snap-mandatory no-scrollbar md:pl-[max(1rem,calc((100vw-80rem)/2+1rem))] md:sm:pl-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))] md:lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))] pr-4 md:pr-20"
-              >
-                {featuredPosts.slice(0, 3).map((post, index) => (
-                  <Link key={post.id} href={`/blog/${post.slug}`}>
-                    <motion.div
-                      className={`snap-start flex-shrink-0 w-[85vw] md:w-[500px] h-[480px] md:h-[620px] rounded-[32px] md:rounded-[48px] overflow-hidden flex flex-col group cursor-pointer shadow-lg transition-all duration-500 hover:shadow-2xl ${index % 3 === 0 ? 'bg-[#D7FF40]' : index % 3 === 1 ? 'bg-[#F0F1EA]' : 'bg-[#E3E4DC]'
-                        }`}
-                    >
-                      {/* Top Content Area */}
-                      <div className="p-6 md:p-8 md:sm:p-12 flex-1 flex flex-col">
-                        {/* Tags and Icon */}
-                        <div className="flex justify-between items-start mb-4 md:mb-8">
-                          <div className="flex gap-2">
-                            <span className="px-4 py-1.5 bg-white/90 rounded-full text-[10px] font-bold uppercase tracking-wider text-black">
-                              {post.category || 'Featured'}
-                            </span>
-                          </div>
-                          <div className={`w-10 h-10 rounded-full flex items-center justify-center border ${index % 3 === 0 ? 'border-black/10' : 'border-black/5'}`}>
-                            <svg className="w-5 h-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-                            </svg>
-                          </div>
-                        </div>
-
-                        {/* Text Content */}
-                        <div className="flex-1">
-                          <h3 className="text-2xl md:text-3xl md:sm:text-4xl md:lg:text-[42px] font-black text-black leading-[1.05] tracking-tighter mb-3 md:mb-4 group-hover:scale-[1.02] transition-transform origin-left line-clamp-3">
-                            {post.title}
-                          </h3>
-                          <p className="text-black/60 font-medium text-sm sm:text-base leading-relaxed line-clamp-2 max-w-[320px]">
-                            {post.excerpt || 'Empowering Nigerian students through holistic wellness and academic excellence.'}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Bottom Image Area */}
-                      <div className="h-[240px] md:h-[280px] md:sm:h-[340px] relative mx-3 md:mx-4 mb-3 md:mb-4 rounded-[24px] md:rounded-[36px] overflow-hidden">
-                        <Image
-                          src={post.image || "/images/placeholder.png"}
-                          alt={post.title}
-                          fill
-                          className="object-cover group-hover:scale-110 transition-transform duration-700"
-                        />
-                        {/* Button Overlay */}
-                        <div className="absolute bottom-4 md:bottom-6 left-4 md:left-6">
-                          <div className="bg-white/20 backdrop-blur-xl border border-white/30 px-4 md:px-6 py-2 md:py-3 rounded-full flex items-center gap-2 md:gap-3 shadow-xl group-hover:bg-white transition-all duration-300">
-                            <span className="text-white group-hover:text-black text-[10px] md:text-[11px] font-black uppercase tracking-widest">Detail</span>
-                            <div className="w-5 md:w-6 h-5 md:h-6 rounded-full bg-white flex items-center justify-center">
-                              <svg className="w-2.5 md:w-3 h-2.5 md:h-3 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M14 5l7 7-7 7" />
-                              </svg>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
+              <div className="grid md:grid-cols-3 gap-6">
+                {featuredPosts.slice(0, 3).map((post) => (
+                  <Link
+                    key={post.id}
+                    href={`/blog/${post.slug}`}
+                    className="group flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-gray-200 hover:shadow-lg transition-shadow"
+                  >
+                    <div className="relative aspect-[16/10] bg-gray-100">
+                      <Image
+                        src={post.image || "/images/background.jpg"}
+                        alt={post.title}
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+                    <div className="flex flex-1 flex-col p-6">
+                      <p className="text-xs font-semibold text-[#014751]">
+                        {post.category || "Featured"}
+                        {post.readingTime ? <span className="text-gray-400 font-normal"> · {post.readingTime}</span> : null}
+                      </p>
+                      <h3 className="mt-2 text-lg font-bold leading-snug line-clamp-2 group-hover:text-[#014751] transition-colors">{post.title}</h3>
+                      {post.excerpt && <p className="mt-2 text-sm text-gray-600 line-clamp-3">{post.excerpt}</p>}
+                    </div>
                   </Link>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-20 bg-white/5 rounded-3xl border-2 border-dashed border-gray-200 mx-4 sm:mx-6 lg:mx-8">
-                <p className="text-gray-500 font-medium">No articles available at the moment.</p>
+              <div className="rounded-2xl border-2 border-dashed border-gray-200 py-16 text-center text-gray-500">
+                No articles yet. Check back soon.
               </div>
             )}
           </div>
         </section>
 
-        {/* FAQ Section — cta narration */}
-        <section data-suni-section="cta" className="px-4 sm:px-6 py-8 sm:py-16 bg-white">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex flex-col md:flex-row gap-6 sm:gap-10">
-              <div className="w-full md:w-1/3">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">
-                  Frequently
-                  <br className="hidden sm:block" />
-                  Asked
-                  <br className="hidden sm:block" />
-                  Questions
-                </h2>
-                <p className="text-gray-600 mb-4">Ask any questions</p>
-                <a
-                  href="mailto:support@sabidub.com"
-                  className="text-[#014751] font-medium hover:underline"
-                >
+        {/* FAQ + CTA */}
+        <section data-suni-section="cta" className="py-20 sm:py-24 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-16">
+            <div>
+              <p className="text-sm font-semibold text-[#014751] mb-3">Questions</p>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Frequently asked questions</h2>
+              <p className="mt-4 text-gray-600">
+                Can&apos;t find what you need? Email{" "}
+                <a href="mailto:support@sabidub.com" className="font-semibold text-[#014751] hover:underline">
                   support@sabidub.com
-                </a>
-              </div>
-
-              <div className="w-full md:w-2/3">
-                <div className="space-y-3">
-                  <div className="border-b border-gray-200">
+                </a>{" "}
+                or visit the{" "}
+                <Link href="/help" className="font-semibold text-[#014751] hover:underline">
+                  help centre
+                </Link>
+                .
+              </p>
+            </div>
+            <div className="divide-y divide-gray-200 border-y border-gray-200">
+              {faqs.map((f, i) => {
+                const open = openFaq === i;
+                return (
+                  <div key={f.q}>
                     <button
-                      className="w-full py-4 flex items-center justify-between text-left"
-                      onClick={() => toggleFaq(0)}
+                      className="flex w-full items-center justify-between gap-4 py-5 text-left"
+                      onClick={() => setOpenFaq(open ? -1 : i)}
+                      aria-expanded={open}
                     >
-                      <span className="text-gray-900 font-medium">
-                        Can I use the service for both secondary and university
-                        education?
-                      </span>
-                      <span className="text-gray-600">
-                        {openFaq === 0 ? "−" : "+"}
-                      </span>
+                      <span className="font-semibold text-gray-900">{f.q}</span>
+                      <ChevronDown className={`h-5 w-5 flex-shrink-0 text-gray-500 transition-transform ${open ? "rotate-180" : ""}`} />
                     </button>
-                    {openFaq === 0 && (
-                      <div className="pb-4">
-                        <p className="text-gray-600 text-sm">
-                          Yes, our platform supports both secondary and tertiary
-                          education needs. We provide resources for
-                          WAEC/NECO/JAMB preparation and offer specialized
-                          content for various university courses and subjects.
-                        </p>
-                      </div>
-                    )}
+                    {open && <p className="pb-5 -mt-1 text-gray-600 leading-relaxed">{f.a}</p>}
                   </div>
+                );
+              })}
+            </div>
+          </div>
 
-                  <div className="border-b border-gray-200">
-                    <button
-                      className="w-full py-4 flex items-center justify-between text-left"
-                      onClick={() => toggleFaq(1)}
-                    >
-                      <span className="text-gray-900 font-medium">
-                        What is the maximum number of subjects I can access?
-                      </span>
-                      <span className="text-gray-600">
-                        {openFaq === 1 ? "−" : "+"}
-                      </span>
-                    </button>
-                    {openFaq === 1 && (
-                      <div className="pb-4">
-                        <p className="text-gray-600 text-sm">
-                          Our standard plan gives you access to all subjects in
-                          your current educational level. Premium subscribers
-                          get unlimited access to all subjects across secondary
-                          and tertiary levels.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="border-b border-gray-200">
-                    <button
-                      className="w-full py-4 flex items-center justify-between text-left"
-                      onClick={() => toggleFaq(2)}
-                    >
-                      <span className="text-gray-900 font-medium">
-                        How do I update my student account information?
-                      </span>
-                      <span className="text-gray-600">
-                        {openFaq === 2 ? "−" : "+"}
-                      </span>
-                    </button>
-                    {openFaq === 2 && (
-                      <div className="pb-4">
-                        <p className="text-gray-600 text-sm">
-                          You can update your profile information from your
-                          account dashboard. Navigate to &quot;Profile Settings&quot; and
-                          you&apos;ll be able to edit your personal details,
-                          educational information, and preferences.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="border-b border-gray-200">
-                    <button
-                      className="w-full py-4 flex items-center justify-between text-left"
-                      onClick={() => toggleFaq(3)}
-                    >
-                      <span className="text-gray-900 font-medium">
-                        Are there any benefits for frequent users?
-                      </span>
-                      <span className="text-gray-600">
-                        {openFaq === 3 ? "−" : "+"}
-                      </span>
-                    </button>
-                    {openFaq === 3 && (
-                      <div className="pb-4">
-                        <p className="text-gray-600 text-sm">
-                          Yes! We have a rewards system that gives frequent
-                          users access to additional resources, personalized
-                          study plans, and special webinars with educational
-                          experts as you reach certain milestones.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="border-b border-gray-200">
-                    <button
-                      className="w-full py-4 flex items-center justify-between text-left"
-                      onClick={() => toggleFaq(4)}
-                    >
-                      <span className="text-gray-900 font-medium">
-                        Can I access my account from multiple devices?
-                      </span>
-                      <span className="text-gray-600">
-                        {openFaq === 4 ? "−" : "+"}
-                      </span>
-                    </button>
-                    {openFaq === 4 && (
-                      <div className="pb-4">
-                        <p className="text-gray-600 text-sm">
-                          Absolutely! Your SabiDub account can be accessed from
-                          any device with an internet connection. Your progress,
-                          saved resources, and preferences will automatically
-                          sync across all your devices.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-20">
+            <div className="rounded-3xl bg-[#014751] px-6 py-12 sm:px-12 sm:py-16 text-center text-white">
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Your future starts today</h2>
+              <p className="mt-4 text-lg text-white/75 max-w-xl mx-auto">
+                Join students across Nigeria who use SabiDub to prepare for exams and plan their next step.
+              </p>
+              <button
+                onClick={() => setIsGetStartedOpen(true)}
+                className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#AFF8C8] px-7 py-3.5 font-semibold text-[#012a30] hover:bg-white transition-colors"
+              >
+                Get started free <ArrowRight className="h-4 w-4" />
+              </button>
             </div>
           </div>
         </section>
 
-        {/* Add Footer at the bottom of main */}
-        < Footer />
+        <Footer />
 
-        {/* Get Started Selection Bottom Dialog */}
+        {/* Get started dialog */}
         <AnimatePresence>
           {isGetStartedOpen && (
-            <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4">
-              {/* Backdrop */}
+            <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="get-started-title">
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setIsGetStartedOpen(false)}
-                className="absolute inset-0 bg-black/60 backdrop-blur-md"
+                className="absolute inset-0 bg-black/60 backdrop-blur-sm"
               />
-
-              {/* Sheet/Modal */}
               <motion.div
                 initial={{ y: "100%", opacity: 0.5 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: "100%", opacity: 0.5 }}
                 transition={{ type: "spring", damping: 30, stiffness: 300 }}
-                className="relative w-full max-w-2xl bg-white dark:bg-[#0A0F14] rounded-t-[2.5rem] sm:rounded-[2.5rem] border border-gray-100 dark:border-gray-800 shadow-2xl overflow-hidden p-6 sm:p-10 select-none z-10"
+                className="relative z-10 w-full max-w-2xl rounded-t-3xl sm:rounded-3xl bg-white p-6 sm:p-8 shadow-2xl"
               >
-                {/* Drag handle for mobile */}
-                <div className="w-12 h-1 bg-gray-200 dark:bg-gray-700 rounded-full mx-auto mb-6 sm:hidden" onClick={() => setIsGetStartedOpen(false)} />
-
-                <div className="flex justify-between items-start mb-8">
+                <div className="flex items-start justify-between mb-6">
                   <div>
-                    <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white uppercase tracking-tight">
-                      Get Started with <span className="text-[#014751]">SabiDub</span>
-                    </h2>
-                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1.5">
-                      Select your destination in our ecosystem
-                    </p>
+                    <h2 id="get-started-title" className="text-2xl font-bold">Get started with SabiDub</h2>
+                    <p className="mt-1 text-gray-500">Choose the option that describes you.</p>
                   </div>
                   <button
                     onClick={() => setIsGetStartedOpen(false)}
-                    className="p-2 rounded-xl bg-gray-55 hover:bg-gray-100 text-gray-400 dark:text-gray-500 transition-colors"
+                    className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+                    aria-label="Close"
                   >
-                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
+                    <X className="h-5 w-5" />
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
-                  {/* Student / Corper Option */}
+                <div className="grid sm:grid-cols-2 gap-4">
                   <a
                     href="https://student.portal.sabidub.com"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex flex-col justify-between p-6 rounded-3xl bg-[#E6F5EC]/60 hover:bg-[#E6F5EC] border border-emerald-100 hover:border-emerald-200 transition-all duration-300 shadow-sm hover:shadow-lg text-left animate-[fadeIn_0.5s_ease-out]"
+                    className="group flex flex-col rounded-2xl border border-gray-200 p-6 hover:border-[#014751] hover:shadow-md transition-all"
                   >
-                    <div>
-                      <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
-                        🎓
-                      </div>
-                      <h3 className="text-lg font-black text-gray-900 mb-2">Student or Corper</h3>
-                      <p className="text-xs text-gray-600 font-medium leading-relaxed opacity-90">
-                        Access e-learning, JAMB cut-off analytics, NYSC Yearbook passport builder, platoon budgets, and safe ride-sharing networks.
-                      </p>
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E6F5EC] text-[#014751]">
+                      <GraduationCap className="h-5 w-5" />
                     </div>
-                    <div className="mt-8 text-xs font-black text-[#014751] uppercase tracking-wider flex items-center gap-2">
-                      Access Portal
-                      <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-                      </svg>
-                    </div>
+                    <h3 className="mt-4 text-lg font-bold">Student or corps member</h3>
+                    <p className="mt-1.5 flex-1 text-sm text-gray-600 leading-relaxed">
+                      Practice questions, admission checker, NYSC yearbook and travel pods.
+                    </p>
+                    <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#014751]">
+                      Open student portal <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+                    </span>
                   </a>
 
-                  {/* School Admin Option */}
                   <a
                     href="https://portal.sabidub.com/auth/school/signin"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex flex-col justify-between p-6 rounded-3xl bg-[#FFF5EF]/60 hover:bg-[#FFF5EF] border border-orange-100 hover:border-orange-200 transition-all duration-300 shadow-sm hover:shadow-lg text-left animate-[fadeIn_0.5s_ease-out_0.1s]"
+                    className="group flex flex-col rounded-2xl border border-gray-200 p-6 hover:border-[#014751] hover:shadow-md transition-all"
                   >
-                    <div>
-                      <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
-                        🏫
-                      </div>
-                      <h3 className="text-lg font-black text-gray-900 mb-2">School Administrator</h3>
-                      <p className="text-xs text-gray-600 font-medium leading-relaxed opacity-90">
-                        Manage institutional student records, process terms/semesters results, schedule timetables, and run secure school elections.
-                      </p>
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+                      <School className="h-5 w-5" />
                     </div>
-                    <div className="mt-8 text-xs font-black text-orange-700 uppercase tracking-wider flex items-center gap-2">
-                      Access Admin
-                      <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-                      </svg>
-                    </div>
+                    <h3 className="mt-4 text-lg font-bold">School administrator</h3>
+                    <p className="mt-1.5 flex-1 text-sm text-gray-600 leading-relaxed">
+                      Student records, results, timetables and secure school elections.
+                    </p>
+                    <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#014751]">
+                      Open school portal <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+                    </span>
                   </a>
                 </div>
 
-                <div className="text-center">
-                  <button
-                    onClick={() => setIsGetStartedOpen(false)}
-                    className="text-[10px] font-black uppercase text-gray-400 tracking-widest hover:text-gray-600"
+                <p className="mt-6 text-center text-sm text-gray-500">
+                  Prefer the app?{" "}
+                  <a
+                    href="#download-app"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setIsGetStartedOpen(false);
+                      document.getElementById("download-app")?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    className="font-semibold text-[#014751] hover:underline"
                   >
-                    Close Dialog
-                  </button>
-                </div>
+                    Download it here
+                  </a>
+                </p>
               </motion.div>
             </div>
           )}
         </AnimatePresence>
-      </main >
+      </main>
     </>
   );
 }
