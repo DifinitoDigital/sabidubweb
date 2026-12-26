@@ -249,10 +249,6 @@ export default function Home() {
 
             <div className="relative grid lg:grid-cols-2 gap-10 lg:gap-4 px-6 py-12 sm:px-12 sm:py-16 lg:px-16 lg:py-20 items-center">
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-                <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm text-gray-600 border border-gray-200 mb-6">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#014751]" />
-                  For students, corps members and schools in Nigeria
-                </p>
                 <h1 className="text-4xl sm:text-5xl lg:text-[3.75rem] font-semibold text-gray-900 tracking-tight leading-[1.08]">
                   Pass your exams and get into the{" "}
                   <span className="relative inline-block whitespace-nowrap">
