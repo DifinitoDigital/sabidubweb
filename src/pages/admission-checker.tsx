@@ -1753,11 +1753,11 @@ export default function AdmissionChecker() {
                                                                         <div className="flex justify-between items-start gap-4 mb-2">
                                                                             <div className="min-w-0">
                                                                                 <h4 className="font-bold text-sm md:text-base text-gray-900 truncate">{alt.course}</h4>
-                                                                                <p className="text-[9px] md:text-[10px] uppercase font-bold text-gray-400 truncate">{alt.faculty}</p>
+                                                                                <p className="text-[9px] md:text-[10px] uppercase font-bold text-gray-400 truncate">{[alt.institution && alt.institution !== s.institution ? alt.institution : null, alt.faculty].filter(Boolean).join(' · ')}</p>
                                                                             </div>
                                                                             {alt.cutoff && (
                                                                                 <span className="px-2 py-1 bg-green-50 text-green-700 text-[9px] md:text-[10px] font-black rounded-lg border border-green-100 shrink-0">
-                                                                                    {alt.cutoff} pts
+                                                                                    Cut-off {alt.cutoff}
                                                                                 </span>
                                                                             )}
                                                                         </div>
