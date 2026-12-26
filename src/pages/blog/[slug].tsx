@@ -1,7 +1,7 @@
 import Head from "next/head";
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Clock, Link2 } from "lucide-react";
 import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
@@ -85,6 +85,25 @@ export const getServerSideProps: GetServerSideProps<BlogPostViewProps> = async (
 
 const SITE_URL = "https://www.sabidub.com";
 const FALLBACK_IMAGE = "/images/black.png";
+
+// Anonymous ID this browser keeps, so a returning reader is counted once.
+// It is random and holds nothing about the person.
+const getDeviceId = (): string | null => {
+  try {
+    const KEY = "sd_device_id";
+    let id = localStorage.getItem(KEY);
+    if (!id || !/^[A-Za-z0-9-]{16,64}$/.test(id)) {
+      id =
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+      localStorage.setItem(KEY, id);
+    }
+    return id;
+  } catch {
+    return null; // storage blocked (some private modes): don't count
+  }
+};
 
 const formatDate = (iso?: string) => {
   if (!iso) return "";
@@ -182,6 +201,19 @@ export default function BlogPostView({ post, related }: BlogPostViewProps) {
   const pageUrl = `${SITE_URL}/blog/${post.slug}`;
   const authorName = post.author?.name || "SabiDub Team";
   const date = formatDate(post.publishedAt || post.createdAt);
+
+  // Record the read from the browser (not the server render), once per page open.
+  useEffect(() => {
+    const api = process.env.NEXT_PUBLIC_API_URL;
+    const deviceId = getDeviceId();
+    if (!api || !deviceId || !post.slug) return;
+    fetch(`${api}/blog/posts/${encodeURIComponent(post.slug)}/view`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ deviceId, source: "web" }),
+      keepalive: true,
+    }).catch(() => {});
+  }, [post.slug]);
 
   return (
     <>
