@@ -24,9 +24,16 @@ export default function VerifyEmailSuccess() {
     const token = params.get('token');
     const userTypeParam = params.get('userType');
 
-    // Set userType from URL parameter
+    // Set userType from the URL; remember it for this visit, because the
+    // URL is cleared below and going back or reloading would lose it.
     if (userTypeParam) {
       setUserType(userTypeParam);
+      try { sessionStorage.setItem('sd_verify_user_type', userTypeParam); } catch {}
+    } else {
+      try {
+        const saved = sessionStorage.getItem('sd_verify_user_type');
+        if (saved) setUserType(saved);
+      } catch {}
     }
 
     if (email && token) {
@@ -214,13 +221,13 @@ export default function VerifyEmailSuccess() {
                           ? "https://student.portal.sabidub.com/signin"
                           : result?.redirectType === 'tutor_support' || userType === 'tutor_support'
                             ? "https://portal.sabidub.com/tutor-support/login"
-                            : "https://portal.sabidub.com/auth/staff/signin" // Default to staff portal
+                            : "https://student.portal.sabidub.com/signin" // Default: most people verifying are students
                 }
                 onClick={handleLoginClick}
                 className="block w-full bg-[#014751] text-white py-3 rounded-lg hover:bg-[#013b43] transition-all font-medium relative overflow-hidden group"
               >
                 <span className={`${isRedirecting ? 'opacity-0' : 'opacity-100'} transition-opacity`}>
-                  {userType === 'student' || result?.redirectType === 'student'
+                  {userType === 'student' || result?.redirectType === 'student' || (!userType && !result?.redirectType)
                     ? "Login to Student Portal"
                     : userType === 'ambassador' || result?.redirectType === 'ambassador'
                       ? "Login to Ambassador Portal"
