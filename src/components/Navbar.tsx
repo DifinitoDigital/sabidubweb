@@ -30,12 +30,14 @@ export default function Navbar() {
         setIsMenuOpen(!isMenuOpen);
     };
 
-    // The home hero is light now, so the navbar is white on every page.
+    // The home hero is light, so text stays dark; on home the bar is see-through
+    // over the hero until the page scrolls.
     const isTransparent = false;
+    const blendWithHero = isHome && !isScrolled && !isMenuOpen;
     const textColor = isTransparent ? "text-white" : "text-gray-900";
     const subTextColor = isTransparent ? "text-white/70" : "text-gray-600";
     const logoSrc = isTransparent ? "/images/white.png" : "/images/black.png";
-    const bgColor = isTransparent ? "bg-transparent" : "bg-white border-b border-gray-100";
+    const bgColor = blendWithHero ? "bg-transparent" : "bg-white border-b border-gray-100";
 
     return (
         <>

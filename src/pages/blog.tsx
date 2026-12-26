@@ -1,17 +1,14 @@
 import Head from "next/head";
 import Link from "next/link";
 import Image from "next/image";
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, ChevronLeft, ChevronRight, Clock, Search, X } from "lucide-react";
 import Footer from "../components/Footer";
-import { useRouter } from "next/router";
 import Navbar from "../components/Navbar";
 
-// Types for the API response
 interface Author {
   id: string;
   name: string;
-  email: string;
   profilePicture: string;
 }
 
@@ -20,20 +17,14 @@ interface BlogPost {
   title: string;
   slug: string;
   excerpt: string;
-  content: string;
   image: string;
   category: string;
   tags: string[];
   readingTime: string;
-  isPublished: boolean;
   isFeatured: boolean;
-  viewCount: number;
-  likeCount: number;
-  commentCount: number;
   publishedAt: string;
   createdAt: string;
-  updatedAt: string;
-  author: Author;
+  author?: Author;
 }
 
 interface BlogResponse {
@@ -44,265 +35,354 @@ interface BlogResponse {
   totalPages: number;
 }
 
-const categories = [
-  "All",
-  "Education",
-  "Technology",
-  "Student Life",
-  "Tips",
-  "Announcements",
-];
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+const PAGE_SIZE = 9;
+const FALLBACK_IMAGE = "/images/black.png";
 
-const fadeInUp = {
-  initial: { opacity: 0, y: 30 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.5 },
+const formatDate = (iso?: string) => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 };
 
-export default function BlogPage() {
-  const router = useRouter();
-  const [selectedCategory, setSelectedCategory] = useState("All");
+function Meta({ post, light = false }: { post: BlogPost; light?: boolean }) {
+  const parts = [formatDate(post.publishedAt || post.createdAt), post.readingTime].filter(Boolean);
+  return (
+    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ${light ? "text-white/70" : "text-gray-500"}`}>
+      {post.category && (
+        <span className={`rounded-full px-2.5 py-0.5 font-semibold ${light ? "bg-white/15 text-white" : "bg-[#014751]/5 text-[#014751]"}`}>
+          {post.category}
+        </span>
+      )}
+      {parts.map((p, i) => (
+        <span key={i} className="inline-flex items-center gap-1">
+          {i === 1 && <Clock className="h-3 w-3" />}
+          {p}
+        </span>
+      ))}
+    </div>
+  );
+}
 
-  const [posts, setPosts] = useState<BlogPost[]>([]);
+function PostCard({ post }: { post: BlogPost }) {
+  return (
+    <Link
+      href={`/blog/${post.slug}`}
+      className="group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white hover:border-[#014751]/30 hover:shadow-sm transition-all"
+    >
+      <div className="relative aspect-[16/10] bg-gray-100">
+        <Image
+          src={post.image || FALLBACK_IMAGE}
+          alt={post.title}
+          fill
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          className="object-cover group-hover:scale-[1.03] transition-transform duration-500"
+        />
+      </div>
+      <div className="flex flex-1 flex-col p-5">
+        <Meta post={post} />
+        <h3 className="mt-3 text-lg font-bold leading-snug text-gray-900 group-hover:text-[#014751] line-clamp-2">{post.title}</h3>
+        {post.excerpt && <p className="mt-2 text-sm text-gray-600 leading-relaxed line-clamp-3">{post.excerpt}</p>}
+        <span className="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#014751]">
+          Read story <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+function CardSkeleton() {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+      <div className="aspect-[16/10] bg-gray-100 animate-pulse" />
+      <div className="p-5 space-y-3">
+        <div className="h-3 w-24 rounded bg-gray-100 animate-pulse" />
+        <div className="h-5 w-4/5 rounded bg-gray-100 animate-pulse" />
+        <div className="h-4 w-full rounded bg-gray-100 animate-pulse" />
+      </div>
+    </div>
+  );
+}
+
+export default function BlogPage() {
+  const [categories, setCategories] = useState<{ name: string; count: number }[]>([]);
+  const [category, setCategory] = useState("All");
+  const [query, setQuery] = useState("");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState<BlogResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  const [reloadKey, setReloadKey] = useState(0);
 
-
-
-  // Fetch posts from API
+  // Real categories with published posts
   useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        setLoading(true);
-        const params = new URLSearchParams({
-          page: currentPage.toString(),
-          limit: '10'
-        });
+    fetch(`${API}/blog/categories`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((c) => setCategories(Array.isArray(c) ? c.filter((x) => x?.name) : []))
+      .catch(() => setCategories([]));
+  }, []);
 
-        if (selectedCategory !== "All") {
-          params.append('category', selectedCategory);
-        }
+  // Debounce the search box
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setSearch(query.trim());
+      setPage(1);
+    }, 400);
+    return () => clearTimeout(t);
+  }, [query]);
 
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || process.env.API_URL || 'http://localhost:4000';
-        const response = await fetch(`${baseUrl}/blog/posts?${params.toString()}`);
-
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        }
-
-        const contentType = response.headers.get('content-type');
-        if (!contentType || !contentType.includes('application/json')) {
-          throw new Error('Server returned non-JSON response');
-        }
-
-        const data: BlogResponse = await response.json();
-        setPosts(data.posts);
-        setTotalPages(data.totalPages);
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
+    let url: string;
+    if (search) {
+      params.set("q", search);
+      url = `${API}/blog/search?${params}`;
+    } else {
+      if (category !== "All") params.set("category", category);
+      url = `${API}/blog/posts?${params}`;
+    }
+    fetch(url)
+      .then(async (r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return (await r.json()) as BlogResponse;
+      })
+      .then((d) => {
+        if (cancelled) return;
+        setData({ ...d, posts: Array.isArray(d.posts) ? d.posts : [] });
         setError(null);
-      } catch (err) {
-        console.error('Error fetching posts:', err);
-        setError(err instanceof Error ? err.message : 'Failed to fetch posts');
-        setPosts([]);
-        setTotalPages(1);
-      } finally {
-        setLoading(false);
-      }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setError("We couldn't load the stories. Check your connection and try again.");
+        setData(null);
+      })
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
     };
+  }, [category, search, page, reloadKey]);
 
-    fetchPosts();
-  }, [selectedCategory, currentPage]);
+  const posts = useMemo(() => data?.posts ?? [], [data]);
+  const totalPages = Math.max(1, data?.totalPages ?? 1);
+  // Lead story only on the first page of the unfiltered list
+  const showFeatured = page === 1 && !search && category === "All";
+  const featured = showFeatured ? posts.find((p) => p.isFeatured) || posts[0] : undefined;
+  const rest = featured ? posts.filter((p) => p.id !== featured.id) : posts;
 
-  const filteredPosts = posts;
-  const featured = posts.find((p) => p.isFeatured) || posts[0];
-  const trending = posts.filter((p) => !p.isFeatured && p.id !== featured?.id).slice(0, 2);
+  const pick = (c: string) => {
+    setCategory(c);
+    setQuery("");
+    setSearch("");
+    setPage(1);
+  };
+
+  const go = (p: number) => {
+    setPage(p);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <>
       <Head>
-        <title>Blog - SabiDub</title>
-        <meta name="description" content="Read the latest articles, tips, and news from SabiDub." />
+        <title>Blog | SabiDub</title>
+        <meta name="description" content="News, study tips and stories from SabiDub, the learning app for Nigerian students." />
       </Head>
-      <motion.main initial="initial" animate="animate" className="min-h-screen bg-white relative overflow-x-hidden pt-24">
+      <main className="min-h-screen bg-white text-gray-900">
         <Navbar />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-          {/* Featured Post - Large Style per reference */}
-          {featured && (
-            <Link href={`/blog/${featured.slug}`}>
-              <motion.div
-                variants={fadeInUp}
-                initial="initial"
-                animate="animate"
-                className="relative w-full h-[450px] sm:h-[650px] rounded-[32px] sm:rounded-[50px] overflow-hidden mb-16 sm:mb-24 group shadow-3xl cursor-pointer"
-              >
-                <Image
-                  src={featured.image || "/images/placeholder.png"}
-                  alt={featured.title}
-                  fill
-                  className="object-cover transition-transform duration-1000 group-hover:scale-105"
-                  priority
+        {/* Header */}
+        <section className="bg-[#FAFAF7] border-b border-gray-100 pt-28 sm:pt-32 pb-10 sm:pb-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+              <div className="max-w-2xl">
+                <p className="text-sm font-semibold text-[#014751]">SabiDub Blog</p>
+                <h1 className="mt-2 text-4xl sm:text-5xl font-bold tracking-tight">Stories, news and study tips</h1>
+                <p className="mt-3 text-lg text-gray-600">Updates from the SabiDub team, our partners and the students we work with.</p>
+              </div>
+              <label className="relative w-full lg:w-80">
+                <span className="sr-only">Search stories</span>
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search stories"
+                  className="h-11 w-full rounded-full border border-gray-200 bg-white pl-10 pr-10 text-sm focus:border-[#014751] focus:outline-none focus:ring-4 focus:ring-[#014751]/10"
                 />
-
-                {/* Refined Glassmorphism Overlay */}
-                <div className="absolute inset-x-4 bottom-4 sm:inset-x-12 sm:bottom-12">
-                  <div className="bg-white/10 backdrop-blur-3xl border border-white/20 p-6 sm:p-10 rounded-[24px] sm:rounded-[40px] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.3)]">
-                    <div className="relative z-10">
-                      <span className="text-white/70 text-[10px] sm:text-xs font-semibold uppercase tracking-[0.2em] mb-2 sm:mb-3 block">Featured</span>
-                      <h2 className="text-xl sm:text-4xl font-bold text-white mb-2 sm:mb-4 leading-tight tracking-tight max-w-5xl">
-                        {featured.title}
-                      </h2>
-                      <p className="text-white/80 text-[11px] sm:text-sm line-clamp-2 max-w-4xl leading-relaxed mb-4 sm:mb-6">
-                        {featured.excerpt}
-                      </p>
-                      <div className="flex items-center gap-2 group/link">
-                        <span className="text-white text-[10px] sm:text-xs font-bold uppercase tracking-widest">Read more</span>
-                        <div className="p-1 rounded-full bg-white/10 group-hover/link:bg-white group-hover/link:rotate-45 transition-all duration-300">
-                          <svg className="w-3 h-3 text-white group-hover/link:text-gray-900 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M14 5l7 7-7 7" />
-                          </svg>
-                        </div>
-                      </div>
-                    </div>
-                    {/* Decorative element inside glass */}
-                    <div className="absolute -right-32 -bottom-32 w-96 h-96 bg-white/5 rounded-full blur-[100px] pointer-events-none" />
-                  </div>
-                </div>
-              </motion.div>
-            </Link>
-          )}
-
-          {/* Recent Posts Section */}
-          <div className="mb-12">
-            <div className="flex justify-between items-center mb-8">
-              <h2 className="text-2xl font-black text-gray-900">Recent blog posts</h2>
-              <Link href="/blog" className="px-4 py-2 bg-[#F0F7FF] text-[#014751] rounded-lg text-xs font-bold hover:bg-[#E0F0FF] transition-all">
-                View all posts
-              </Link>
+                {query && (
+                  <button
+                    onClick={() => setQuery("")}
+                    aria-label="Clear search"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </label>
             </div>
 
-            {/* Loading State */}
-            {loading && (
-              <div className="flex justify-center items-center py-20">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#014751]"></div>
-              </div>
-            )}
-
-            {/* Error State */}
-            {error && (
-              <div className="bg-red-50 p-6 rounded-2xl text-center">
-                <p className="text-red-600 font-bold mb-4">{error}</p>
-                <button onClick={() => window.location.reload()} className="bg-[#014751] text-white px-6 py-2 rounded-full text-sm">Retry</button>
-              </div>
-            )}
-
-            {/* Posts Grid */}
-            {!loading && !error && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-12">
-                {posts.filter(p => p.id !== featured?.id).map((post) => (
-                  <motion.div
-                    key={post.id}
-                    variants={fadeInUp}
-                    className="group relative flex flex-col"
-                  >
-                    <Link href={`/blog/${post.slug}`} className="block">
-                      <div className="relative w-full aspect-[4/3] rounded-[24px] sm:rounded-[32px] overflow-hidden mb-4 sm:mb-6 shadow-sm border border-gray-100">
-                        <Image
-                          src={post.image || "/images/placeholder.png"}
-                          alt={post.title}
-                          fill
-                          className="object-cover transition-transform duration-700 group-hover:scale-110"
-                        />
-                        {/* Hover Overlay with Button */}
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-sm">
-                          <div className="flex items-center gap-2 bg-white/90 px-6 py-2.5 rounded-full text-gray-900 font-black text-xs shadow-xl transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
-                            Read more
-                            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M14 5l7 7-7 7" />
-                            </svg>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div>
-                        <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
-                          <span className="text-[10px] font-black uppercase tracking-widest text-[#014751] bg-[#014751]/5 px-2.5 py-1 rounded-full">{post.category}</span>
-                          <span className="text-[9px] sm:text-[10px] font-bold text-gray-400 uppercase tracking-widest">{post.readingTime} read</span>
-                        </div>
-                        <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-2 sm:mb-3 group-hover:text-[#014751] transition-colors leading-tight">{post.title}</h3>
-                        <p className="text-gray-500 text-xs sm:text-sm line-clamp-2">{post.excerpt}</p>
-                      </div>
-                    </Link>
-                  </motion.div>
-                ))}
-              </div>
-            )}
-
-            {/* Pagination */}
-            {!loading && totalPages > 1 && (
-              <div className="flex justify-center items-center gap-4 mt-16 pb-20">
-                <button
-                  onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-                  disabled={currentPage === 1}
-                  className="w-12 h-12 rounded-full border border-gray-200 flex items-center justify-center hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
-                >
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
-                </button>
-                <div className="flex gap-2">
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+            {categories.length > 0 && (
+              <div className="mt-8 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+                {[{ name: "All", count: 0 }, ...categories].map((c) => {
+                  const active = !search && category === c.name;
+                  return (
                     <button
-                      key={page}
-                      onClick={() => setCurrentPage(page)}
-                      className={`w-12 h-12 rounded-full font-bold text-sm transition-all ${currentPage === page ? "bg-[#014751] text-white shadow-lg shadow-[#014751]/20" : "hover:bg-gray-50 text-gray-600"}`}
+                      key={c.name}
+                      onClick={() => pick(c.name)}
+                      className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
+                        active
+                          ? "border-[#014751] bg-[#014751] text-white"
+                          : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
+                      }`}
                     >
-                      {page}
+                      {c.name}
+                      {c.name !== "All" && <span className={`ml-1.5 text-xs ${active ? "text-white/70" : "text-gray-400"}`}>{c.count}</span>}
                     </button>
-                  ))}
-                </div>
-                <button
-                  onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-                  disabled={currentPage === totalPages}
-                  className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-gray-200 flex items-center justify-center hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
-                >
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
-                </button>
+                  );
+                })}
               </div>
             )}
           </div>
+        </section>
 
-          {/* Newsletter Box */}
-          <section className="mt-12">
-            <div className="bg-[#0F2830] rounded-[40px] p-12 sm:p-20 relative overflow-hidden">
-              <div className="relative z-10 flex flex-col items-center text-center max-w-3xl mx-auto">
-                <div className="w-16 h-16 bg-[#AFF8C8]/10 rounded-2xl flex items-center justify-center mb-8">
-                  <svg className="w-8 h-8 text-[#AFF8C8]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v12a2 2 0 01-2 2z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 6l9 6 9-6" />
-                  </svg>
-                </div>
-                <h2 className="text-3xl sm:text-5xl font-black text-white mb-4 sm:mb-6">Stay ahead of the curve</h2>
-                <p className="text-gray-400 text-base sm:text-lg mb-8 sm:mb-10 leading-relaxed">Join 5,000+ students and educators receiving our weekly newsletter on the future of Nigerian education.</p>
-                <form className="w-full max-w-md flex flex-col sm:flex-row gap-4">
-                  <input
-                    type="email"
-                    placeholder="Enter your email"
-                    className="flex-1 px-6 py-4 rounded-full bg-white/5 border border-white/10 text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-[#AFF8C8]/30 transition-all font-medium"
-                  />
-                  <button className="px-10 py-4 bg-[#AFF8C8] text-[#014751] rounded-full font-black text-sm hover:scale-105 active:scale-95 transition-all shadow-xl shadow-[#AFF8C8]/10">
-                    Subscribe
-                  </button>
-                </form>
-              </div>
-              {/* Decorative blobs */}
-              <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-[#AFF8C8]/5 rounded-full blur-[120px]" />
-              <div className="absolute bottom-[-10%] right-[-5%] w-80 h-80 bg-white/5 rounded-full blur-[100px]" />
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+          {search && !loading && !error && (
+            <p className="mb-6 text-sm text-gray-600">
+              {data?.total ?? 0} {data?.total === 1 ? "result" : "results"} for <span className="font-semibold text-gray-900">&ldquo;{search}&rdquo;</span>
+            </p>
+          )}
+
+          {error ? (
+            <div className="rounded-2xl border border-gray-200 p-10 text-center">
+              <p className="text-gray-700">{error}</p>
+              <button
+                onClick={() => setReloadKey((k) => k + 1)}
+                className="mt-5 rounded-full bg-[#014751] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#013a42]"
+              >
+                Try again
+              </button>
             </div>
-          </section>
-        </div>
+          ) : loading && !data ? (
+            <>
+              {showFeatured && <div className="mb-10 aspect-[21/9] rounded-3xl bg-gray-100 animate-pulse" />}
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)}
+              </div>
+            </>
+          ) : posts.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-gray-300 p-12 text-center">
+              <p className="font-semibold text-gray-900">{search ? "No stories match your search" : "No stories here yet"}</p>
+              <p className="mt-1 text-sm text-gray-500">{search ? "Try a different word." : "Check back soon."}</p>
+              {(search || category !== "All") && (
+                <button onClick={() => pick("All")} className="mt-5 text-sm font-semibold text-[#014751] hover:underline">
+                  Show all stories
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className={loading ? "opacity-60 transition-opacity" : "transition-opacity"}>
+              {featured && (
+                <Link
+                  href={`/blog/${featured.slug}`}
+                  className="group mb-10 grid overflow-hidden rounded-3xl border border-gray-200 bg-white lg:grid-cols-[1.25fr_1fr] hover:border-[#014751]/30 transition-colors"
+                >
+                  <div className="relative aspect-[16/10] lg:aspect-auto lg:min-h-[380px] bg-gray-100">
+                    <Image
+                      src={featured.image || FALLBACK_IMAGE}
+                      alt={featured.title}
+                      fill
+                      priority
+                      sizes="(min-width: 1024px) 60vw, 100vw"
+                      className="object-cover group-hover:scale-[1.02] transition-transform duration-700"
+                    />
+                  </div>
+                  <div className="flex flex-col justify-center p-6 sm:p-10">
+                    <span className="mb-4 inline-flex w-fit items-center rounded-full bg-[#FFEDB1] px-3 py-1 text-xs font-bold text-[#014751]">Featured</span>
+                    <Meta post={featured} />
+                    <h2 className="mt-3 text-2xl sm:text-3xl font-bold leading-tight tracking-tight group-hover:text-[#014751]">{featured.title}</h2>
+                    {featured.excerpt && <p className="mt-3 text-gray-600 leading-relaxed line-clamp-4">{featured.excerpt}</p>}
+                    <div className="mt-6 flex items-center justify-between gap-4">
+                      {featured.author?.name && (
+                        <span className="flex items-center gap-2.5 text-sm">
+                          <span className="relative h-8 w-8 overflow-hidden rounded-full bg-gray-100">
+                            <Image src={featured.author.profilePicture || "/images/jnr.jpg"} alt={featured.author.name} fill sizes="32px" className="object-cover" />
+                          </span>
+                          <span className="font-semibold text-gray-900">{featured.author.name}</span>
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#014751]">
+                        Read story <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              )}
+
+              {rest.length > 0 && (
+                <>
+                  {featured && <h2 className="mb-5 text-xl font-bold">Latest stories</h2>}
+                  <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {rest.map((p) => <PostCard key={p.id} post={p} />)}
+                  </div>
+                </>
+              )}
+
+              {totalPages > 1 && (
+                <nav className="mt-12 flex items-center justify-center gap-2" aria-label="Pages">
+                  <button
+                    onClick={() => go(page - 1)}
+                    disabled={page <= 1}
+                    aria-label="Previous page"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 hover:bg-gray-50 disabled:opacity-30"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+                    <button
+                      key={n}
+                      onClick={() => go(n)}
+                      aria-current={n === page ? "page" : undefined}
+                      className={`h-10 min-w-[2.5rem] rounded-full px-3 text-sm font-semibold ${n === page ? "bg-[#014751] text-white" : "text-gray-600 hover:bg-gray-50"}`}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                  <button
+                    onClick={() => go(page + 1)}
+                    disabled={page >= totalPages}
+                    aria-label="Next page"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 hover:bg-gray-50 disabled:opacity-30"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </nav>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* CTA */}
+        <section className="pb-16 sm:pb-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="rounded-3xl bg-[#014751] px-6 py-12 sm:px-14 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-bold text-white">Ready to start practising?</h2>
+                <p className="mt-2 text-white/70">WAEC, NECO and JAMB practice, admission checks and more. Free to start.</p>
+              </div>
+              <a
+                href="https://student.portal.sabidub.com"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FFEDB1] px-6 py-3.5 text-sm font-semibold text-[#014751] hover:bg-[#ffe594] transition-colors"
+              >
+                Get started free <ArrowRight className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
+        </section>
 
         <Footer showAppDownload={false} />
-      </motion.main>
+      </main>
     </>
   );
 }

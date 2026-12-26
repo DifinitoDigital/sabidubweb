@@ -242,8 +242,8 @@ export default function Home() {
         <Navbar />
 
         {/* Hero */}
-        <section data-suni-section="intro" className="bg-white pt-24 sm:pt-28 pb-10 px-3 sm:px-6">
-          <div className="relative max-w-7xl mx-auto overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-[#F3F4F1] border border-gray-200/70">
+        <section data-suni-section="intro" className="relative overflow-hidden bg-[#F3F4F1] pt-20 sm:pt-24">
+          <div className="relative max-w-7xl mx-auto">
             <div className="pointer-events-none absolute -right-28 -top-28 h-[28rem] w-[28rem] rotate-45 rounded-[5rem] bg-white/60" />
             <div className="pointer-events-none absolute right-1/3 -bottom-48 h-96 w-96 rotate-45 rounded-[5rem] bg-white/40" />
 
@@ -310,19 +310,42 @@ export default function Home() {
                 transition={{ duration: 0.7, delay: 0.15 }}
                 className="relative mx-auto w-full max-w-[540px] aspect-square"
               >
-                <div className="absolute inset-[12%] rotate-45 rounded-[3rem] bg-white shadow-sm" />
-                <div className="absolute inset-[16%] rotate-45 overflow-hidden rounded-[2.5rem]">
-                  <div className="absolute left-1/2 top-1/2 h-[142%] w-[142%] -translate-x-1/2 -translate-y-1/2 -rotate-45">
-                    <Image
-                      src="/images/IMG_5569.JPG"
-                      alt="A SabiDub student"
-                      fill
-                      priority
-                      sizes="(min-width: 1024px) 540px, 90vw"
-                      className="object-cover object-[40%_40%]"
+                <div className="absolute inset-[10%] rounded-full bg-white/50 blur-2xl" />
+                <div className="absolute inset-0 flex items-center justify-center [perspective:1200px]">
+                  <div className="logo3d relative h-[62%] aspect-[371/545]">
+                    {Array.from({ length: 12 }).map((_, i) => (
+                      <div
+                        key={i}
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-contain bg-center bg-no-repeat"
+                        style={{
+                          backgroundImage: "url(/images/favicon-black.png)",
+                          transform: `translateZ(${(i - 11) * 2}px)`,
+                          // back layers are darker grey so the edge reads as depth
+                          filter: i === 11 ? "grayscale(0.45)" : `grayscale(0.8) brightness(${0.75 + i * 0.02})`,
+                          opacity: i === 11 ? 0.5 : 0.18,
+                        }}
+                      />
+                    ))}
+                    {/* light grey tint over the front face */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gray-300/30"
+                      style={{
+                        WebkitMaskImage: "url(/images/favicon-black.png)",
+                        maskImage: "url(/images/favicon-black.png)",
+                        WebkitMaskSize: "contain",
+                        maskSize: "contain",
+                        WebkitMaskRepeat: "no-repeat",
+                        maskRepeat: "no-repeat",
+                        WebkitMaskPosition: "center",
+                        maskPosition: "center",
+                        transform: "translateZ(1px)",
+                      }}
                     />
                   </div>
                 </div>
+                <span className="sr-only">SabiDub logo</span>
 
                 {/* Floating cards: examples of what the app shows */}
                 <div className="absolute right-[2%] top-[7%] w-52 rounded-2xl border border-gray-100 bg-white p-3.5 shadow-md">
@@ -370,6 +393,23 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <style jsx global>{`
+          .logo3d {
+            transform-style: preserve-3d;
+            animation: logo3d-spin 14s linear infinite;
+          }
+          .logo3d > div {
+            backface-visibility: visible;
+          }
+          @keyframes logo3d-spin {
+            from { transform: rotateX(8deg) rotateY(0deg); }
+            to { transform: rotateX(8deg) rotateY(360deg); }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .logo3d { animation: none; transform: rotateX(8deg) rotateY(-20deg); }
+          }
+        `}</style>
 
         {/* Quick facts */}
         <section className="border-b border-gray-100 bg-white">
