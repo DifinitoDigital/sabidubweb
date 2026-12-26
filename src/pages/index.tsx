@@ -304,11 +304,11 @@ export default function Home() {
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.15 }}
-                className="relative mx-auto w-full max-w-[540px] aspect-square"
+                className="relative mx-auto w-full max-w-[540px] lg:max-w-[600px] aspect-square"
               >
                 <div className="absolute inset-[10%] rounded-full bg-white/50 blur-2xl" />
                 <div className="absolute inset-0 flex items-center justify-center [perspective:1200px] lg:translate-x-12">
-                  <div className="logo3d relative h-[62%] aspect-[371/545]">
+                  <div className="logo3d relative h-[84%] aspect-[371/545]">
                     {Array.from({ length: 12 }).map((_, i) => (
                       <div
                         key={i}
