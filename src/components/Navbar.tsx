@@ -9,7 +9,7 @@ export default function Navbar() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
     const [isStudentDropdownOpen, setIsStudentDropdownOpen] = useState(false);
-    const [isMobileStudentOpen, setIsMobileStudentOpen] = useState(false);
+    const [isMobileStudentOpen, setIsMobileStudentOpen] = useState(true);
     const router = useRouter();
     const isHome = router.pathname === "/";
 
@@ -103,7 +103,11 @@ export default function Navbar() {
                                 onMouseLeave={() => setIsStudentDropdownOpen(false)}
                             >
                                 <button
-                                    className={`text-sm ${subTextColor} hover:text-[#AFF8C8] transition-colors font-bold flex items-center gap-1`}
+                                    type="button"
+                                    onClick={() => setIsStudentDropdownOpen((o) => !o)}
+                                    aria-expanded={isStudentDropdownOpen}
+                                    aria-haspopup="menu"
+                                    className={`text-sm ${subTextColor} hover:text-[#014751] transition-colors font-bold flex items-center gap-1`}
                                 >
                                     Student
                                     <svg className={`w-3.5 h-3.5 transition-transform duration-200 ${isStudentDropdownOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -117,22 +121,26 @@ export default function Navbar() {
                                             initial={{ opacity: 0, y: 10 }}
                                             animate={{ opacity: 1, y: 0 }}
                                             exit={{ opacity: 0, y: 10 }}
-                                            className="absolute top-full left-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden py-2 z-[60]"
+                                            className="absolute top-full right-0 pt-2 w-60 z-[60]"
                                         >
-                                            <Link
-                                                href="/ambassador"
-                                                className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-[#014751] font-bold transition-colors"
-                                                onClick={() => setIsStudentDropdownOpen(false)}
-                                            >
-                                                Ambassador Hub
-                                            </Link>
+                                          <div className="bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden p-1.5">
                                             <Link
                                                 href="https://student.portal.sabidub.com/signin"
-                                                className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-[#014751] font-bold transition-colors border-t border-gray-50"
+                                                className="block rounded-lg px-3 py-2.5 hover:bg-gray-50 transition-colors"
                                                 onClick={() => setIsStudentDropdownOpen(false)}
                                             >
-                                                Student Portal
+                                                <span className="block text-sm font-bold text-[#014751]">Log in to Student Portal</span>
+                                                <span className="block text-xs text-gray-500">Practice, results and your study plan</span>
                                             </Link>
+                                            <Link
+                                                href="/ambassador"
+                                                className="block rounded-lg px-3 py-2.5 hover:bg-gray-50 transition-colors"
+                                                onClick={() => setIsStudentDropdownOpen(false)}
+                                            >
+                                                <span className="block text-sm font-bold text-gray-800">Ambassador Hub</span>
+                                                <span className="block text-xs text-gray-500">Lead SabiDub on your campus</span>
+                                            </Link>
+                                          </div>
                                         </motion.div>
                                     )}
                                 </AnimatePresence>
@@ -265,8 +273,8 @@ export default function Navbar() {
                                             className="flex items-center justify-between p-4 w-full"
                                         >
                                             <div className="flex flex-col text-left">
-                                                <span className="text-xs font-bold text-[#014751]">Student Community</span>
-                                                <span className="text-[10px] text-gray-500">Ambassador & Portal</span>
+                                                <span className="text-xs font-bold text-[#014751]">Students</span>
+                                                <span className="text-[10px] text-gray-500">Student Portal login & Ambassador Hub</span>
                                             </div>
                                             <svg className={`w-4 h-4 text-gray-400 transition-transform ${isMobileStudentOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -282,18 +290,20 @@ export default function Navbar() {
                                                     className="bg-white/50 border-t border-gray-100"
                                                 >
                                                     <Link
+                                                        href="https://student.portal.sabidub.com/signin"
+                                                        className="flex items-center justify-between gap-3 p-4 hover:bg-gray-50 border-b border-gray-50"
+                                                        onClick={toggleMenu}
+                                                    >
+                                                        <span className="text-xs font-bold text-[#014751]">Log in to Student Portal</span>
+                                                        <FaChevronRight className="w-3 h-3 text-gray-400" />
+                                                    </Link>
+                                                    <Link
                                                         href="https://portal.sabidub.com/ambassador/login"
-                                                        className="flex items-center gap-3 p-4 hover:bg-gray-50 border-b border-gray-50"
+                                                        className="flex items-center justify-between gap-3 p-4 hover:bg-gray-50"
                                                         onClick={toggleMenu}
                                                     >
                                                         <span className="text-xs font-bold text-gray-700">Ambassador Hub</span>
-                                                    </Link>
-                                                    <Link
-                                                        href="https://student.portal.sabidub.com/signin"
-                                                        className="flex items-center gap-3 p-4 hover:bg-gray-50"
-                                                        onClick={toggleMenu}
-                                                    >
-                                                        <span className="text-xs font-bold text-gray-700">Student Portal</span>
+                                                        <FaChevronRight className="w-3 h-3 text-gray-400" />
                                                     </Link>
                                                 </motion.div>
                                             )}
