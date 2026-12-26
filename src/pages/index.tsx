@@ -242,103 +242,130 @@ export default function Home() {
         <Navbar />
 
         {/* Hero */}
-        <section data-suni-section="intro" className="relative overflow-hidden bg-[#012a30]">
-          <div className="absolute inset-0">
-            <Image src="/images/IMG_5609.JPG" alt="" fill priority className="object-cover opacity-30" />
-            <div className="absolute inset-0 bg-gradient-to-b from-[#012a30]/90 via-[#012a30]/70 to-[#012a30]" />
-          </div>
+        <section data-suni-section="intro" className="bg-white pt-24 sm:pt-28 pb-10 px-3 sm:px-6">
+          <div className="relative max-w-7xl mx-auto overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-[#F3F4F1] border border-gray-200/70">
+            <div className="pointer-events-none absolute -right-28 -top-28 h-[28rem] w-[28rem] rotate-45 rounded-[5rem] bg-white/60" />
+            <div className="pointer-events-none absolute right-1/3 -bottom-48 h-96 w-96 rotate-45 rounded-[5rem] bg-white/40" />
 
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-40 pb-20 sm:pb-28">
-            <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-16 items-center">
+            <div className="relative grid lg:grid-cols-2 gap-10 lg:gap-4 px-6 py-12 sm:px-12 sm:py-16 lg:px-16 lg:py-20 items-center">
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-                <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-sm text-white/80 mb-6">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#AFF8C8]" />
+                <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm text-gray-600 border border-gray-200 mb-6">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#014751]" />
                   For students, corps members and schools in Nigeria
                 </p>
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-[1.08]">
-                  Pass your exams.
-                  <br />
-                  Get into the right school.
+                <h1 className="text-4xl sm:text-5xl lg:text-[3.75rem] font-semibold text-gray-900 tracking-tight leading-[1.08]">
+                  Pass your exams and get into the{" "}
+                  <span className="relative inline-block whitespace-nowrap">
+                    right school
+                    <svg
+                      className="absolute left-0 -bottom-2 h-3 w-full text-[#014751]"
+                      viewBox="0 0 200 12"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <path d="M2 9 C 40 2, 80 2, 110 6 S 170 11, 198 4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                    </svg>
+                  </span>
                 </h1>
-                <p className="mt-6 text-lg sm:text-xl text-white/75 leading-relaxed max-w-xl">
-                  SabiDub helps you prepare for WAEC, NECO and JAMB, check your admission chances, and stay on top of
-                  university life — all in one free app.
+                <p className="mt-6 text-base sm:text-lg text-gray-600 leading-relaxed max-w-lg">
+                  Prepare for WAEC, NECO and JAMB, check your admission chances, and stay on top of university life, all in
+                  one free app.
                 </p>
 
-                <div className="mt-8 flex flex-col sm:flex-row gap-3">
+                <div className="mt-9 flex flex-wrap items-center gap-4">
                   <button
                     onClick={() => setIsGetStartedOpen(true)}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#AFF8C8] px-6 py-3.5 font-semibold text-[#012a30] hover:bg-white transition-colors"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#014751] px-8 py-4 text-sm font-semibold text-white shadow-sm hover:bg-[#013a42] transition-colors"
                   >
                     Get started free <ArrowRight className="h-4 w-4" />
                   </button>
+                  <svg className="hidden sm:block h-10 w-20 -ml-1 text-gray-800" viewBox="0 0 80 40" fill="none" aria-hidden="true">
+                    <path d="M78 6 C 60 2, 52 22, 40 22 C 30 22, 30 10, 38 12 C 46 14, 36 34, 6 30" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                    <path d="M12 25 L5 30 L13 34" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                   <Link
                     href="/admission-checker"
-                    className="inline-flex items-center justify-center rounded-lg border border-white/25 px-6 py-3.5 font-semibold text-white hover:bg-white/10 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-900 underline-offset-4 hover:underline"
                   >
-                    Check admission chances
+                    Check admission chances <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
 
-                <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/70">
-                  {["Free to start", "Works on phone and web", "English, Hausa, Igbo, Yoruba, Arabic"].map((t) => (
-                    <li key={t} className="flex items-center gap-2">
-                      <Check className="h-4 w-4 text-[#AFF8C8]" /> {t}
-                    </li>
-                  ))}
-                </ul>
+                <div className="mt-12 max-w-lg border-t border-gray-300/70 pt-6">
+                  <p className="text-sm text-gray-500">Free to start, on phone and web, in five languages.</p>
+                  <ul className="mt-4 flex flex-wrap gap-2">
+                    {["English", "Hausa", "Igbo", "Yoruba", "Arabic"].map((t) => (
+                      <li key={t} className="rounded-full border border-gray-300 bg-white px-3 py-1 text-xs font-semibold text-gray-700">
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </motion.div>
 
-              {/* Product preview */}
+              {/* Visual */}
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.15 }}
-                className="relative"
+                className="relative mx-auto w-full max-w-[540px] aspect-square"
               >
-                <div className="rounded-2xl bg-white p-6 sm:p-7 shadow-2xl ring-1 ring-black/5">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-gray-500">Today&apos;s practice</p>
-                      <p className="text-xl font-bold text-gray-900">Mathematics · JAMB</p>
-                    </div>
-                    <span className="rounded-full bg-[#E6F5EC] px-3 py-1 text-xs font-semibold text-[#014751]">10 questions</span>
+                <div className="absolute inset-[12%] rotate-45 rounded-[3rem] bg-white shadow-sm" />
+                <div className="absolute inset-[16%] rotate-45 overflow-hidden rounded-[2.5rem]">
+                  <div className="absolute left-1/2 top-1/2 h-[142%] w-[142%] -translate-x-1/2 -translate-y-1/2 -rotate-45">
+                    <Image
+                      src="/images/IMG_5569.JPG"
+                      alt="A SabiDub student"
+                      fill
+                      priority
+                      sizes="(min-width: 1024px) 540px, 90vw"
+                      className="object-cover object-[40%_40%]"
+                    />
                   </div>
-
-                  <div className="mt-6 space-y-3">
-                    {[
-                      { topic: "Quadratic equations", score: 45, weak: true },
-                      { topic: "Indices and logarithms", score: 62, weak: true },
-                      { topic: "Statistics", score: 81, weak: false },
-                    ].map((t) => (
-                      <div key={t.topic}>
-                        <div className="flex justify-between text-sm mb-1.5">
-                          <span className="font-medium text-gray-800">{t.topic}</span>
-                          <span className={t.weak ? "text-amber-600 font-semibold" : "text-emerald-600 font-semibold"}>{t.score}%</span>
-                        </div>
-                        <div className="h-2 rounded-full bg-gray-100">
-                          <div
-                            className={`h-2 rounded-full ${t.weak ? "bg-amber-400" : "bg-emerald-500"}`}
-                            style={{ width: `${t.score}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="mt-6 rounded-xl bg-gray-50 p-4">
-                    <p className="text-sm font-semibold text-gray-900">Focus on quadratic equations today</p>
-                    <p className="mt-1 text-sm text-gray-600">You missed 6 of the last 10. Five short questions will help.</p>
-                  </div>
-
-                  <button
-                    onClick={() => setIsGetStartedOpen(true)}
-                    className="mt-5 w-full rounded-lg bg-[#014751] py-3 text-sm font-semibold text-white hover:bg-[#013a42] transition-colors"
-                  >
-                    Start practising
-                  </button>
                 </div>
-                <p className="mt-3 text-center text-xs text-white/50">Example of a daily practice plan in the app</p>
+
+                {/* Floating cards: examples of what the app shows */}
+                <div className="absolute right-[2%] top-[7%] w-52 rounded-2xl border border-gray-100 bg-white p-3.5 shadow-md">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs text-gray-500">Today&apos;s practice</p>
+                    <span className="rounded-full bg-[#E6F5EC] px-2 py-0.5 text-[10px] font-semibold text-[#014751]">10 Qs</span>
+                  </div>
+                  <p className="mt-0.5 text-sm font-bold text-gray-900">Mathematics · JAMB</p>
+                  <div className="mt-2.5 h-1.5 rounded-full bg-gray-100">
+                    <div className="h-full w-[62%] rounded-full bg-[#014751]" />
+                  </div>
+                </div>
+
+                <div className="absolute left-0 top-[44%] flex items-center gap-3 rounded-2xl border border-gray-100 bg-white px-3 py-2.5 shadow-md">
+                  <div className="relative h-11 w-11">
+                    <svg viewBox="0 0 36 36" className="h-11 w-11 -rotate-90" aria-hidden="true">
+                      <circle cx="18" cy="18" r="15" fill="none" stroke="#EEF2F1" strokeWidth="4" />
+                      <circle cx="18" cy="18" r="15" fill="none" stroke="#014751" strokeWidth="4" strokeLinecap="round" strokeDasharray="94.2" strokeDashoffset="18" />
+                    </svg>
+                    <span className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-gray-900">81%</span>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-gray-900">Statistics</p>
+                    <p className="text-[10px] text-gray-500">Your best topic</p>
+                  </div>
+                </div>
+
+                <div className="absolute right-0 top-[56%] w-44 rounded-2xl border border-gray-100 bg-white p-3 shadow-md">
+                  <p className="text-[10px] font-semibold text-gray-500">Admission check</p>
+                  <div className="mt-1.5 flex items-center justify-between text-xs">
+                    <span className="text-gray-700">Accounting</span>
+                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-bold text-emerald-700">Likely</span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between text-xs">
+                    <span className="text-gray-700">Economics</span>
+                    <span className="rounded-full bg-amber-50 px-2 py-0.5 font-bold text-amber-700">Close</span>
+                  </div>
+                </div>
+
+                <div className="absolute bottom-[3%] left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#FFEDB1] px-4 py-2 shadow-sm">
+                  <Check className="h-3.5 w-3.5 text-[#014751]" />
+                  <span className="whitespace-nowrap text-xs font-semibold text-[#014751]">Focus on quadratic equations today</span>
+                </div>
               </motion.div>
             </div>
           </div>

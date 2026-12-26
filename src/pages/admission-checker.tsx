@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Head from 'next/head';
-import NextImage from 'next/image';
 import { useRouter } from 'next/router';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
@@ -366,6 +365,16 @@ export default function AdmissionChecker() {
                 // Overwriting them was causing "All Universities" to revert to the old
                 // specific institution from the previous run.
                 if (data.jambScore) setJambScore(data.jambScore);
+                // Fill only fields that are still empty (e.g. after "Already paid?"),
+                // so comparison and simulation know the course and UTME subjects.
+                if (data.targetCourse) setTargetCourseName(prev => prev || data.targetCourse);
+                if (data.targetInstitution) setSelectedInstitutionId(prev => prev || data.targetInstitution);
+                if (data.targetDepartment) setTargetDepartmentId(prev => prev || data.targetDepartment);
+                if (Array.isArray(data.utmeSubjects) && data.utmeSubjects.length > 0) {
+                    setUtmeSubjects(prev => prev.filter(x => x && x.trim()).length > 1
+                        ? prev
+                        : [...data.utmeSubjects, '', '', '', ''].slice(0, Math.max(4, data.utmeSubjects.length)));
+                }
 
                 setIsPaid(true);
                 setSavedPaymentId(paymentId.trim());
@@ -781,7 +790,11 @@ export default function AdmissionChecker() {
     };
 
     const handleCompareRequest = async (loadMore = false) => {
-        if (!savedPaymentId || !targetCourseName) return;
+        if (!savedPaymentId) return;
+        if (!targetCourseName) {
+            showAlert('Pick a course', 'Choose the course you want to compare in the form, then run the comparison again.', 'info');
+            return;
+        }
 
         const nextPage = loadMore ? comparisonPage + 1 : 1;
         if (loadMore) setIsComparingMore(true);
@@ -801,8 +814,10 @@ export default function AdmissionChecker() {
                     pageSize: 15
                 })
             });
-            const data = await res.json();
-            if (data.locked) showAlert('Premium Feature', data.message);
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                showAlert('Comparison failed', res.status === 429 ? 'Too many requests. Please wait a minute and try again.' : (data.message || 'Could not run the comparison. Please try again.'), 'error');
+            } else if (data.locked) showAlert('Premium Feature', data.message);
             else {
                 if (loadMore) {
                     setComparisons(prev => [...prev, ...(data.comparisons || [])]);
@@ -864,7 +879,12 @@ export default function AdmissionChecker() {
     };
 
     const handleSimulationRequest = async () => {
-        if (!savedPaymentId || !simulatedScore) return;
+        if (!savedPaymentId) return;
+        const score = Number(simulatedScore);
+        if (!score || score < 0 || score > 400) {
+            showAlert('Enter a score', 'Type a JAMB score between 0 and 400 to simulate.', 'info');
+            return;
+        }
         setIsSimulating(true);
         try {
             const res = await fetch(`${API_BASE_URL}/admission/simulate-score`, {
@@ -875,12 +895,15 @@ export default function AdmissionChecker() {
                     subjects: subjects.filter(s => s.name).map(s => ({ name: s.name, grade: s.grade })),
                     utmeSubjects: utmeSubjects.filter(s => s && s.trim()),
                     targetInstitutionId: selectedInstitutionId || undefined,
+                    targetDepartmentId: targetDepartmentId || undefined,
                     targetCourseName: targetCourseName || undefined,
                     paymentId: savedPaymentId
                 })
             });
-            const data = await res.json();
-            if (data.locked) showAlert('Premium Feature', data.message);
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                showAlert('Simulation failed', res.status === 429 ? 'Too many requests. Please wait a minute and try again.' : (data.message || 'Could not run the simulation. Please try again.'), 'error');
+            } else if (data.locked) showAlert('Premium Feature', data.message);
             else {
                 setSimulationResults(data);
                 // Update usage limit
@@ -1189,123 +1212,48 @@ export default function AdmissionChecker() {
             </Head>
 
             <Navbar />
-            {/* Hero */}
-            <section className="pt-28 sm:pt-32 pb-8 px-3 sm:px-6">
-                <div className="relative max-w-7xl mx-auto overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-[#F3F4F1] border border-gray-200/70">
-                    <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rotate-45 rounded-[4rem] bg-white/60" />
-                    <div className="pointer-events-none absolute right-40 -bottom-40 h-80 w-80 rotate-45 rounded-[4rem] bg-white/40" />
+            {/* Header */}
+            <section className="pt-32 sm:pt-36 pb-10 bg-white border-b border-gray-100">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-[1fr_360px] gap-8 items-end">
+                    <div>
+                        <p className="text-sm font-semibold text-[#014751] mb-3">Admission checker</p>
+                        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-gray-900 leading-tight">
+                            Find out where you can get admission
+                        </h1>
+                        <p className="mt-4 max-w-2xl text-lg text-gray-600 leading-relaxed">
+                            Enter your JAMB score and O&apos;Level results. We compare them with course requirements and cut-off marks
+                            at Nigerian universities and show your chances.
+                        </p>
+                        <ol className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-600">
+                            {["Add your exams", "Add your subjects", "Pick a course"].map((t, i) => (
+                                <li key={t} className="flex items-center gap-2">
+                                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#014751] text-xs font-bold text-white">{i + 1}</span>
+                                    {t}
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
 
-                    <div className="relative grid lg:grid-cols-2 gap-10 lg:gap-6 px-6 py-10 sm:px-12 sm:py-14 lg:px-16 lg:py-16 items-center">
-                        <div>
-                            <p className="text-sm font-semibold text-[#014751] mb-4">Admission checker</p>
-                            <h1 className="text-4xl sm:text-5xl lg:text-[3.6rem] font-semibold tracking-tight text-gray-900 leading-[1.08]">
-                                Find out where you can{' '}
-                                <span className="relative inline-block whitespace-nowrap">
-                                    get admission
-                                    <svg className="absolute left-0 -bottom-2 w-full h-3 text-[#014751]" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
-                                        <path d="M2 9 C 40 2, 80 2, 110 6 S 170 11, 198 4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-                                    </svg>
-                                </span>
-                            </h1>
-                            <p className="mt-6 max-w-lg text-base sm:text-lg text-gray-600 leading-relaxed">
-                                Enter your JAMB score and O&apos;Level results. We compare them with course requirements and cut-off marks
-                                at Nigerian universities and show your chances.
-                            </p>
-
-                            <div className="mt-8 flex items-center gap-4">
-                                <a
-                                    href="#checker-form"
-                                    className="inline-flex items-center gap-2 rounded-full bg-[#014751] px-8 py-4 text-sm font-semibold text-white shadow-sm hover:bg-[#013b43] transition-colors"
-                                >
-                                    Check my chances <LuArrowRight className="h-3.5 w-3.5" />
-                                </a>
-                                <svg className="hidden sm:block h-10 w-20 text-gray-800" viewBox="0 0 80 40" fill="none" aria-hidden="true">
-                                    <path d="M78 6 C 60 2, 52 22, 40 22 C 30 22, 30 10, 38 12 C 46 14, 36 34, 6 30" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                                    <path d="M12 25 L5 30 L13 34" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                                </svg>
-                            </div>
-
-                            <div className="mt-10 border-t border-gray-300/70 pt-6 max-w-md">
-                                <label htmlFor="resume-id" className="block text-sm font-semibold text-gray-800">Already paid?</label>
-                                <p className="text-xs text-gray-500 mb-3">Enter your payment ID to open your report again.</p>
-                                <div className="flex gap-2">
-                                    <input
-                                        id="resume-id"
-                                        type="text"
-                                        value={resumePaymentId}
-                                        onChange={(e) => setResumePaymentId(e.target.value)}
-                                        onKeyDown={(e) => { if (e.key === 'Enter' && resumePaymentId.trim() && !isResuming) handleResumeCheck(); }}
-                                        placeholder="Payment ID"
-                                        className="h-11 flex-1 rounded-full border border-gray-300 bg-white px-4 text-sm focus:border-[#014751] focus:outline-none focus:ring-4 focus:ring-[#014751]/10"
-                                    />
-                                    <button
-                                        onClick={handleResumeCheck}
-                                        disabled={isResuming || !resumePaymentId.trim()}
-                                        aria-label="Open report"
-                                        className="h-11 w-11 shrink-0 rounded-full border border-gray-300 bg-white text-gray-900 flex items-center justify-center hover:border-[#014751] hover:text-[#014751] transition-colors disabled:opacity-50"
-                                    >
-                                        {isResuming ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#014751]/30 border-t-[#014751]" /> : <LuArrowRight className="h-4 w-4" />}
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Visual */}
-                        <div className="relative mx-auto w-full max-w-[520px] aspect-square">
-                            <div className="absolute inset-[12%] rotate-45 rounded-[3rem] bg-white shadow-sm" />
-                            <div className="absolute inset-[16%] overflow-hidden rounded-[2.5rem] rotate-45">
-                                <div className="absolute left-1/2 top-1/2 h-[142%] w-[142%] -translate-x-1/2 -translate-y-1/2 -rotate-45">
-                                    <NextImage
-                                        src="/images/IMG_5562.JPG"
-                                        alt="Students preparing for admission"
-                                        fill
-                                        priority
-                                        sizes="(min-width: 1024px) 520px, 90vw"
-                                        className="object-cover object-[35%_50%]"
-                                    />
-                                </div>
-                            </div>
-
-                            {/* Floating cards (sample result) */}
-                            <div className="absolute right-[4%] top-[8%] flex items-center gap-2 rounded-2xl bg-white px-3 py-2 shadow-md border border-gray-100">
-                                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#014751]/5 text-[#014751]"><LuChartBar className="h-3.5 w-3.5" /></span>
-                                <div>
-                                    <p className="text-[10px] text-gray-500 leading-none">JAMB score</p>
-                                    <p className="text-sm font-bold text-gray-900">268</p>
-                                </div>
-                            </div>
-
-                            <div className="absolute left-0 top-[42%] flex items-center gap-3 rounded-2xl bg-white px-3 py-2.5 shadow-md border border-gray-100">
-                                <div className="relative h-11 w-11">
-                                    <svg viewBox="0 0 36 36" className="h-11 w-11 -rotate-90">
-                                        <circle cx="18" cy="18" r="15" fill="none" stroke="#EEF2F1" strokeWidth="4" />
-                                        <circle cx="18" cy="18" r="15" fill="none" stroke="#014751" strokeWidth="4" strokeLinecap="round" strokeDasharray="94.2" strokeDashoffset="20" />
-                                    </svg>
-                                    <span className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-gray-900">79%</span>
-                                </div>
-                                <div>
-                                    <p className="text-xs font-semibold text-gray-900">Admission chance</p>
-                                    <p className="text-[10px] text-gray-500">Sample result</p>
-                                </div>
-                            </div>
-
-                            <div className="absolute right-0 top-[52%] w-44 rounded-2xl bg-white p-3 shadow-md border border-gray-100">
-                                <p className="text-[10px] font-semibold text-gray-500">O&apos;Level</p>
-                                <div className="mt-1.5 flex items-center justify-between text-xs">
-                                    <span className="text-gray-700">Credits</span>
-                                    <span className="font-bold text-[#014751]">5 of 5</span>
-                                </div>
-                                <div className="mt-1.5 h-1.5 rounded-full bg-gray-100"><div className="h-full w-full rounded-full bg-[#014751]" /></div>
-                                <div className="mt-2 flex items-center justify-between text-xs">
-                                    <span className="text-gray-700">Cut-off</span>
-                                    <span className="font-bold text-gray-900">Met</span>
-                                </div>
-                            </div>
-
-                            <div className="absolute bottom-[4%] left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-full bg-[#FFEDB1] px-4 py-2 shadow-sm">
-                                <LuCheck className="h-3 w-3 text-[#014751]" />
-                                <span className="text-xs font-semibold text-[#014751]">Report ready in seconds</span>
-                            </div>
+                    <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
+                        <label htmlFor="resume-id" className="block text-sm font-semibold text-gray-800">Already paid?</label>
+                        <p className="text-xs text-gray-500 mb-2">Enter your payment ID to open your report again.</p>
+                        <div className="flex gap-2">
+                            <input
+                                id="resume-id"
+                                type="text"
+                                value={resumePaymentId}
+                                onChange={(e) => setResumePaymentId(e.target.value)}
+                                placeholder="Payment ID"
+                                className="h-11 flex-1 rounded-xl border border-gray-300 bg-white px-3.5 text-sm focus:border-[#014751] focus:outline-none focus:ring-4 focus:ring-[#014751]/10"
+                            />
+                            <button
+                                onClick={handleResumeCheck}
+                                disabled={isResuming || !resumePaymentId.trim()}
+                                aria-label="Open report"
+                                className="h-11 w-11 shrink-0 rounded-xl bg-[#014751] text-white flex items-center justify-center hover:bg-[#013b43] transition-colors disabled:opacity-50"
+                            >
+                                {isResuming ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" /> : <LuArrowRight className="h-4 w-4" />}
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -1346,8 +1294,7 @@ export default function AdmissionChecker() {
                         variants={containerVariants}
                         initial="hidden"
                         animate="visible"
-                        id="checker-form"
-                        className="lg:col-span-5 space-y-5 scroll-mt-28"
+                        className="lg:col-span-5 space-y-5"
                     >
                         <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
                             <div className="mb-5 flex items-center gap-3">
@@ -1628,19 +1575,20 @@ export default function AdmissionChecker() {
 
                                     // Define available tabs based on plan
                                     // Suggestions tab is now always visible if results exist, but content is locked for basic
-                                    let availableTabs: ('results' | 'suggestions' | 'comparison' | 'simulation')[] = ['results', 'suggestions'];
-
-                                    if (isPremium) {
-                                        availableTabs = ['results', 'suggestions', 'comparison', 'simulation'];
-                                    } else if (isStandard) {
-                                        availableTabs = ['results', 'suggestions', 'comparison'];
-                                    }
+                                    // Show every tab; locked ones explain which plan unlocks them.
+                                    const availableTabs: ('results' | 'suggestions' | 'comparison' | 'simulation')[] = ['results', 'suggestions', 'comparison', 'simulation'];
+                                    const lockedTabs = new Set<string>([
+                                        ...(isPremium || isStandard ? [] : ['comparison']),
+                                        ...(isPremium ? [] : ['simulation']),
+                                    ]);
 
                                     return (
                                         <>
                                             <div className="bg-white p-1 rounded-2xl md:rounded-[2rem] border border-gray-100 flex gap-1 overflow-x-auto no-scrollbar scroll-smooth">
                                                 {availableTabs.map(t => (
-                                                    <button key={t} onClick={() => setActiveTab(t as any)} className={`flex-1 min-w-[100px] md:min-w-0 py-2.5 md:py-3 rounded-xl md:rounded-2xl text-[9px] md:text-[10px] font-black uppercase tracking-widest transition-all shrink-0 ${activeTab === t ? 'bg-[#014751] text-white' : 'text-gray-400 hover:bg-gray-50'}`}>{t}</button>
+                                                    <button key={t} onClick={() => setActiveTab(t as any)} className={`flex-1 min-w-[100px] md:min-w-0 py-2.5 md:py-3 rounded-xl md:rounded-2xl text-[9px] md:text-[10px] font-black uppercase tracking-widest transition-all shrink-0 inline-flex items-center justify-center gap-1.5 ${activeTab === t ? 'bg-[#014751] text-white' : 'text-gray-400 hover:bg-gray-50'}`}>
+                                                        {lockedTabs.has(t) && <LuLock className="h-2.5 w-2.5" />}{t}
+                                                    </button>
                                                 ))}
                                             </div>
                                         </>
@@ -1834,7 +1782,7 @@ export default function AdmissionChecker() {
                                                 (usageInfo?.planName?.toLowerCase().includes('premium') || usageInfo?.planName?.toLowerCase().includes('standard')) ? (
                                                     <div className="p-12 text-center text-gray-400 border-2 border-dashed rounded-3xl">No alternative suggestions found for your profile.</div>
                                                 ) : (
-                                                    <div className="p-12 text-center text-gray-400 border-2 border-dashed rounded-3xl">Premium required for smart suggestions</div>
+                                                    <div className="p-12 text-center text-gray-400 border-2 border-dashed rounded-3xl">Course suggestions are available on the Standard and Premium plans.</div>
                                                 )
                                             )}
                                         </div>
@@ -1896,7 +1844,7 @@ export default function AdmissionChecker() {
                                                         <p className="text-[10px] text-gray-400 font-bold">⚠️ Comparing institutions will use 15 credits from your plan usage limit.</p>
                                                     </div>
                                                 ) : (
-                                                    <div className="p-12 text-center text-gray-400 border-2 border-dashed rounded-3xl">Unlock comparison insights</div>
+                                                    <div className="p-12 text-center text-gray-400 border-2 border-dashed rounded-3xl">Comparing universities is available on the Standard and Premium plans.</div>
                                                 )
                                             )}
                                         </div>
@@ -1904,15 +1852,70 @@ export default function AdmissionChecker() {
 
                                     {activeTab === 'simulation' && (
                                         <div className="space-y-6">
-                                            <h2 className="text-xl md:text-2xl font-black">Simulator</h2>
-                                            <div className="flex flex-col gap-2">
-                                                <div className="flex flex-col sm:flex-row gap-3">
-                                                    <input type="number" value={simulatedScore} onChange={e => setSimulatedScore(Number(e.target.value))} className="flex-1 bg-gray-50 px-5 py-4 rounded-xl md:rounded-2xl outline-none font-black text-sm" placeholder="Simulated Score" />
-                                                    <button onClick={handleSimulationRequest} className="px-8 py-4 bg-[#014751] text-white rounded-xl md:rounded-2xl font-black uppercase text-xs tracking-widest whitespace-nowrap">Run Simulation</button>
-                                                </div>
-                                                <p className="text-[10px] text-gray-400 font-bold ml-2">⚠️ This simulation will use 15 credits from your plan usage limit.</p>
+                                            <div>
+                                                <h2 className="text-xl md:text-2xl font-black">Score simulator</h2>
+                                                <p className="mt-1 text-sm text-gray-500">See how a different JAMB score would change your chances{targetCourseName ? <> for <span className="font-bold text-[#014751]">{targetCourseName}</span></> : null}.</p>
                                             </div>
-                                            {simulationResults && <p className="p-4 md:p-6 bg-green-50 text-green-700 rounded-2xl md:rounded-3xl font-bold text-xs md:text-sm">{simulationResults.message}</p>}
+                                            {!(usageInfo?.planName || '').toLowerCase().includes('premium') ? (
+                                                <div className="p-12 text-center text-gray-400 border-2 border-dashed rounded-3xl">Score simulation is available on the Premium plan.</div>
+                                            ) : (
+                                                <>
+                                                    <div className="flex flex-col gap-2">
+                                                        <div className="flex flex-col sm:flex-row gap-3">
+                                                            <input
+                                                                type="number"
+                                                                min={0}
+                                                                max={400}
+                                                                value={simulatedScore}
+                                                                onChange={e => setSimulatedScore(e.target.value === '' ? '' : Number(e.target.value))}
+                                                                onKeyDown={e => { if (e.key === 'Enter' && !isSimulating) handleSimulationRequest(); }}
+                                                                className="flex-1 bg-gray-50 px-5 py-4 rounded-xl md:rounded-2xl outline-none font-black text-sm border border-gray-100 focus:border-[#014751]/30"
+                                                                placeholder={jambScore ? `Your score is ${jambScore}. Try another, e.g. ${Math.min(400, Number(jambScore) + 20)}` : 'JAMB score to try'}
+                                                            />
+                                                            <button
+                                                                onClick={handleSimulationRequest}
+                                                                disabled={isSimulating}
+                                                                className="px-8 py-4 bg-[#014751] text-white rounded-xl md:rounded-2xl font-black uppercase text-xs tracking-widest whitespace-nowrap inline-flex items-center justify-center gap-2 disabled:opacity-60"
+                                                            >
+                                                                {isSimulating && <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
+                                                                {isSimulating ? 'Running…' : 'Run simulation'}
+                                                            </button>
+                                                        </div>
+                                                        <p className="text-[10px] text-gray-400 font-bold ml-2">Each simulation uses 15 credits from your plan.</p>
+                                                    </div>
+
+                                                    {simulationResults && (
+                                                        <div className="space-y-4">
+                                                            <p className="p-4 md:p-5 bg-[#014751]/5 text-[#014751] rounded-2xl font-bold text-xs md:text-sm">{simulationResults.message}</p>
+                                                            <div className="grid grid-cols-3 gap-3">
+                                                                {[
+                                                                    { label: 'Strong', value: simulationResults.totalHigh ?? 0, cls: 'text-green-700' },
+                                                                    { label: 'Borderline', value: simulationResults.totalMedium ?? 0, cls: 'text-yellow-700' },
+                                                                    { label: 'Checked', value: simulationResults.totalResults ?? (simulationResults.results || []).length, cls: 'text-gray-900' },
+                                                                ].map(x => (
+                                                                    <div key={x.label} className="rounded-2xl border border-gray-100 bg-gray-50 p-4 text-center">
+                                                                        <p className={`text-2xl font-black ${x.cls}`}>{x.value}</p>
+                                                                        <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{x.label}</p>
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                            {(simulationResults.results || []).length > 0 && (
+                                                                <div className="space-y-2">
+                                                                    {(simulationResults.results || []).slice(0, 15).map((r: any, i: number) => (
+                                                                        <div key={i} className="flex justify-between items-center p-3 md:p-4 bg-gray-50 rounded-xl md:rounded-2xl gap-3">
+                                                                            <div className="min-w-0">
+                                                                                <p className="font-bold text-xs md:text-sm truncate">{r.university || 'Unknown institution'}</p>
+                                                                                <p className="text-[10px] text-gray-400 truncate">{r.course}</p>
+                                                                            </div>
+                                                                            <span className={`px-2 md:px-3 py-1 rounded-lg text-[10px] font-black shrink-0 ${r.chance === 'High' ? 'bg-green-100 text-green-700' : r.chance === 'Medium' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-50 text-red-500'}`}>{r.chance || 'N/A'}</span>
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    )}
+                                                </>
+                                            )}
                                         </div>
                                     )}
                                 </div>

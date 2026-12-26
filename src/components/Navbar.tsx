@@ -30,8 +30,8 @@ export default function Navbar() {
         setIsMenuOpen(!isMenuOpen);
     };
 
-    // Navbar stays transparent on home until scroll. On other pages, it's always white.
-    const isTransparent = isHome && !isScrolled;
+    // The home hero is light now, so the navbar is white on every page.
+    const isTransparent = false;
     const textColor = isTransparent ? "text-white" : "text-gray-900";
     const subTextColor = isTransparent ? "text-white/70" : "text-gray-600";
     const logoSrc = isTransparent ? "/images/white.png" : "/images/black.png";
