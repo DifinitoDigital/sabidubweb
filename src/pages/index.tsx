@@ -488,7 +488,17 @@ export default function Home() {
               </button>
             </div>
             <motion.div {...reveal} className="relative aspect-square overflow-hidden rounded-3xl bg-gray-100">
-              <Image src="/images/app-mockup.png" alt="The SabiDub app showing a student's progress" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
+              <Image src="/images/IMG_5562.JPG" alt="Students using SabiDub in class" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover object-[30%_50%]" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+              <div className="absolute bottom-5 left-5 right-5 flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-md backdrop-blur">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#014751] text-white">
+                  <Check className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-gray-900">Real students, real practice</p>
+                  <p className="text-xs text-gray-500">SabiDub learners preparing together</p>
+                </div>
+              </div>
             </motion.div>
           </div>
         </section>

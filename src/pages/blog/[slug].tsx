@@ -1,8 +1,8 @@
 import Head from "next/head";
 import Link from "next/link";
-import { useRouter } from "next/router";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { ArrowLeft, ArrowRight, Check, Clock, Link2 } from "lucide-react";
 import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
 import { GetServerSideProps } from "next";
@@ -11,7 +11,6 @@ import { GetServerSideProps } from "next";
 interface Author {
   id: string;
   name: string;
-  email: string;
   profilePicture: string;
 }
 
@@ -36,12 +35,6 @@ interface BlogPost {
   author: Author;
 }
 
-const fadeInUp = {
-  initial: { opacity: 0, y: 30 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.5 },
-};
-
 interface BlogPostViewProps {
   post: BlogPost;
   related: BlogPost[];
@@ -58,14 +51,24 @@ export const getServerSideProps: GetServerSideProps<BlogPostViewProps> = async (
       return { notFound: true };
     }
 
-    const post: BlogPost = await response.json();
+    const raw = await response.json();
+    // Only send the author fields the page shows (never their email).
+    const pickAuthor = (au: any): Author => ({
+      id: au?.id ?? "",
+      name: au?.name ?? "SabiDub Team",
+      profilePicture: au?.profilePicture ?? "",
+    });
+    const post: BlogPost = { ...raw, author: pickAuthor(raw.author), tags: raw.tags ?? [] };
 
     // Fetch related posts
     let related: BlogPost[] = [];
-    const relatedResponse = await fetch(`${baseUrl}/blog/posts?limit=3&category=${post.category}`);
+    const relatedResponse = await fetch(`${baseUrl}/blog/posts?limit=4&category=${encodeURIComponent(post.category || "")}`);
     if (relatedResponse.ok) {
       const relatedData = await relatedResponse.json();
-      related = relatedData.posts.filter((p: BlogPost) => p.slug !== slug).slice(0, 2);
+      related = (relatedData.posts || [])
+        .filter((p: BlogPost) => p.slug !== slug)
+        .slice(0, 3)
+        .map((p: any) => ({ ...p, content: "", author: pickAuthor(p.author), tags: p.tags ?? [] }));
     }
 
     return {
@@ -80,39 +83,115 @@ export const getServerSideProps: GetServerSideProps<BlogPostViewProps> = async (
   }
 };
 
+const SITE_URL = "https://www.sabidub.com";
+const FALLBACK_IMAGE = "/images/black.png";
+
+const formatDate = (iso?: string) => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+};
+
+// Renders the plain-text post body: "## " / "### " headings, "- " or "* " bullets, paragraphs.
+function ArticleBody({ content }: { content: string }) {
+  const blocks: React.ReactNode[] = [];
+  let list: string[] = [];
+  const flushList = (key: string) => {
+    if (list.length) {
+      blocks.push(
+        <ul key={key} className="my-5 space-y-2 pl-1">
+          {list.map((item, i) => (
+            <li key={i} className="flex gap-3">
+              <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#014751]" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>,
+      );
+      list = [];
+    }
+  };
+  (content || "").split("\n").forEach((rawLine, i) => {
+    const line = rawLine.trim();
+    if (/^[-*•]\s+/.test(line)) {
+      list.push(line.replace(/^[-*•]\s+/, ""));
+      return;
+    }
+    flushList(`l${i}`);
+    if (!line) return;
+    if (line.startsWith("### ")) {
+      blocks.push(<h3 key={i} className="mt-10 mb-3 text-xl sm:text-2xl font-bold text-gray-900">{line.slice(4)}</h3>);
+    } else if (line.startsWith("## ")) {
+      blocks.push(<h2 key={i} className="mt-12 mb-4 text-2xl sm:text-3xl font-bold text-gray-900">{line.slice(3)}</h2>);
+    } else {
+      blocks.push(<p key={i} className="my-5">{line}</p>);
+    }
+  });
+  flushList("end");
+  return <div className="text-[17px] sm:text-lg leading-8 text-gray-700">{blocks}</div>;
+}
+
+function ShareLinks({ url, title }: { url: string; title: string }) {
+  const [copied, setCopied] = useState(false);
+  const enc = encodeURIComponent;
+  const links = [
+    { label: "WhatsApp", short: "WA", href: `https://wa.me/?text=${enc(`${title} ${url}`)}` },
+    { label: "X", short: "X", href: `https://twitter.com/intent/tweet?url=${enc(url)}&text=${enc(title)}` },
+    { label: "LinkedIn", short: "in", href: `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}` },
+    { label: "Facebook", short: "f", href: `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}` },
+  ];
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard blocked: nothing to do */
+    }
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {links.map((l) => (
+        <a
+          key={l.label}
+          href={l.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Share on ${l.label}`}
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-sm font-bold text-gray-700 hover:border-[#014751] hover:text-[#014751] transition-colors"
+        >
+          {l.short}
+        </a>
+      ))}
+      <button
+        onClick={copy}
+        aria-label="Copy link"
+        className="inline-flex h-10 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-700 hover:border-[#014751] hover:text-[#014751] transition-colors"
+      >
+        {copied ? <Check className="h-4 w-4 text-[#014751]" /> : <Link2 className="h-4 w-4" />}
+        {copied ? "Copied" : "Copy link"}
+      </button>
+    </div>
+  );
+}
+
 export default function BlogPostView({ post, related }: BlogPostViewProps) {
-  const router = useRouter();
-
-  // Safety check for required post properties
-  if (!post || !post.image || !post.author || !post.author.name) {
-    return (
-      <main className="min-h-screen bg-white flex items-center justify-center px-4">
-        <div className="text-center text-gray-900">
-          <p className="text-red-400 mb-4">Invalid post data</p>
-          <Link href="/blog" className="text-yellow-600 hover:underline">
-            ← Back to Blog
-          </Link>
-        </div>
-      </main>
-    );
-  }
-
-  // Ensure image URL is absolute for social media previews
-  const siteUrl = "https://www.sabidub.com";
-  const safeImage = post.image?.replace(/ /g, '%20');
-  const imageUrl = safeImage 
-    ? (safeImage.startsWith('http') ? safeImage : `${siteUrl}${safeImage}`)
-    : `${siteUrl}/images/black.png`;
+  const cover = post.image || FALLBACK_IMAGE;
+  const safeImage = cover.replace(/ /g, "%20");
+  const imageUrl = safeImage.startsWith("http") ? safeImage : `${SITE_URL}${safeImage}`;
+  const pageUrl = `${SITE_URL}/blog/${post.slug}`;
+  const authorName = post.author?.name || "SabiDub Team";
+  const date = formatDate(post.publishedAt || post.createdAt);
 
   return (
     <>
       <Head>
-        <title key="title">{post.title} - SabiDub Blog</title>
+        <title key="title">{`${post.title} - SabiDub Blog`}</title>
         <meta name="description" content={post.excerpt || post.title} key="description" />
 
         {/* Open Graph / Facebook / WhatsApp */}
         <meta property="og:type" content="article" key="og-type" />
-        <meta property="og:url" content={`${siteUrl}/blog/${post.slug}`} key="og-url" />
+        <meta property="og:url" content={pageUrl} key="og-url" />
         <meta property="og:title" content={post.title} key="og-title" />
         <meta property="og:description" content={post.excerpt || post.title} key="og-desc" />
         <meta property="og:image" content={imageUrl} key="og-image" />
@@ -120,7 +199,6 @@ export default function BlogPostView({ post, related }: BlogPostViewProps) {
         <meta property="og:image:alt" content={post.title} key="og-image-alt" />
         <meta property="og:site_name" content="SabiDub" key="og-site-name" />
 
-        {/* Schema.org for Google+ / Pinterest */}
         <meta itemProp="name" content={post.title} />
         <meta itemProp="description" content={post.excerpt || post.title} />
         <meta itemProp="image" content={imageUrl} />
@@ -128,154 +206,148 @@ export default function BlogPostView({ post, related }: BlogPostViewProps) {
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" key="twitter-card" />
         <meta name="twitter:site" content="@SabiDub" key="twitter-site" />
-        <meta name="twitter:url" content={`${siteUrl}/blog/${post.slug}`} key="twitter-url" />
+        <meta name="twitter:url" content={pageUrl} key="twitter-url" />
         <meta name="twitter:title" content={post.title} key="twitter-title" />
         <meta name="twitter:description" content={post.excerpt || post.title} key="twitter-desc" />
         <meta name="twitter:image" content={imageUrl} key="twitter-image" />
       </Head>
-      <motion.main initial="initial" animate="animate" className="min-h-screen bg-white relative overflow-x-hidden pt-24">
-        {/* Full Background Image */}
-        <div className="fixed inset-0 -z-10 w-full h-full">
-          <div className="absolute inset-0">
-            <Image src={post.image} alt="Blog Background" fill className="object-cover w-full h-full" priority />
-            <div className="absolute inset-0 bg-gradient-to-b from-white via-white/90 to-white" />
-          </div>
-        </div>
+
+      <main className="min-h-screen bg-white text-gray-900">
         <Navbar />
-        {/* Hero Section */}
-        <section className="relative w-full min-h-[500px] sm:min-h-[600px] flex items-end pb-12 sm:pb-20">
-          <div className="absolute inset-0">
-            <Image
-              src={post.image || "/images/2149156427.jpg"}
-              alt={post.title}
-              fill
-              className="object-cover object-center w-full h-full"
-              priority
-              sizes="100vw"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-white via-white/80 to-transparent" />
-          </div>
-          <div className="relative z-10 p-6 sm:p-8 max-w-5xl mx-auto w-full">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }} className="inline-block bg-[#014751]/10 backdrop-blur-sm text-[#014751] px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-[10px] sm:text-xs uppercase tracking-wider font-bold mb-4">{post.category}</motion.div>
-            <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="text-2xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-6 leading-tight">{post.title}</motion.h1>
-            <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs sm:text-sm text-gray-600 mb-4">
 
-              <span className="text-gray-400">•</span>
-              <span className="flex items-center gap-2 bg-[#014751]/10 px-3 py-1.5 rounded-full">
-                <svg className="w-4 h-4 text-[#014751]" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-                </svg>
-                <span className="font-bold text-[#014751]">{post.readingTime}</span>
+        {/* Header */}
+        <header className="pt-28 sm:pt-32">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
+            <nav className="flex items-center justify-center gap-2 text-sm text-gray-500">
+              <Link href="/blog" className="hover:text-[#014751]">Blog</Link>
+              {post.category && (
+                <>
+                  <span aria-hidden="true">/</span>
+                  <span className="rounded-full bg-[#014751]/5 px-3 py-0.5 font-semibold text-[#014751]">{post.category}</span>
+                </>
+              )}
+            </nav>
+            <h1 className="mt-5 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.15]">{post.title}</h1>
+            {post.excerpt && <p className="mt-5 text-lg text-gray-600 leading-relaxed">{post.excerpt}</p>}
+
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-sm text-gray-500">
+              <span className="flex items-center gap-2.5">
+                <span className="relative h-9 w-9 overflow-hidden rounded-full bg-gray-100">
+                  <Image src={post.author?.profilePicture || "/images/jnr.jpg"} alt={authorName} fill sizes="36px" className="object-cover" />
+                </span>
+                <span className="font-semibold text-gray-900">{authorName}</span>
               </span>
-              <span className="text-gray-400">•</span>
-              <span className="font-medium">{new Date(post.publishedAt).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric'
-              })}</span>
-            </div>
-            <div className="flex flex-wrap gap-2 sm:gap-3 mt-6">
-              {post.tags.map((tag) => (
-                <span key={tag} className="bg-[#014751]/10 text-[#014751] px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-[10px] sm:text-sm font-medium border border-[#014751]/20">{tag}</span>
-              ))}
+              {date && <span>{date}</span>}
+              {post.readingTime && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="h-4 w-4" /> {post.readingTime}
+                </span>
+              )}
             </div>
           </div>
-        </section>
-        {/* Content Section with Sidebar */}
-        <section className="px-4 sm:px-6 py-12 max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-            {/* Main Article */}
-            <div className="lg:col-span-2">
-              <div className="mb-10 sm:mb-12">
-                {/* <h2 className="text-2xl sm:text-4xl font-bold text-gray-900 mb-4 leading-tight">{post.title}</h2> */}
-                <p className="text-gray-700 text-base sm:text-lg leading-relaxed mb-6 max-w-3xl font-light italic">
-                  {post.excerpt}
-                </p>
-                <div className="w-20 h-1.5 bg-[#AFF8C8] rounded-full"></div>
-              </div>
-              <article className="prose prose-invert max-w-none">
-                <div className="text-gray-700 text-sm sm:text-base leading-relaxed space-y-4">
-                  {post.content.split('\n').map((line, i) => {
-                    if (line.startsWith('### ')) {
-                      return (
-                        <h3 key={i} className="text-xl sm:text-2xl font-bold text-gray-900 mt-8 mb-4">
-                          {line.replace('### ', '')}
-                        </h3>
-                      );
-                    } else if (line.trim() === '') {
-                      return <div key={i} className="h-4"></div>;
-                    } else {
-                      return (
-                        <p key={i} className="text-gray-700 leading-normal">
-                          {line}
-                        </p>
-                      );
-                    }
-                  })}
-                </div>
-              </article>
-              <div className="flex justify-between items-center mt-12 mb-12 pt-6 border-t border-gray-200">
-                <button onClick={() => router.push('/blog')} className="flex items-center gap-2 text-[#014751] hover:text-gray-900 transition-colors font-medium">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                  </svg>
-                  Back to Blog
-                </button>
-              </div>
+
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-10 sm:mt-12">
+            <div className="relative aspect-[16/9] overflow-hidden rounded-3xl bg-gray-100">
+              <Image src={cover} alt={post.title} fill priority sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover" />
             </div>
-            {/* Sidebar */}
-            <aside className="lg:col-span-1 space-y-8">
-              {/* Author Info */}
-              <div className="flex items-center gap-3 bg-gray-50 rounded-2xl p-4">
-                <div className="relative w-12 h-12 rounded-full overflow-hidden bg-gray-200 flex-shrink-0">
-                  <Image
-                    src={post.author.profilePicture || "/images/jnr.jpg"}
-                    alt={post.author.name}
-                    width={48}
-                    height={48}
-                    className="object-cover"
-                  />
+          </div>
+        </header>
+
+        {/* Article */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+          <div className="grid lg:grid-cols-[1fr_minmax(0,720px)_1fr] gap-10">
+            <aside className="hidden lg:block">
+              <div className="sticky top-28 space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Share</p>
+                <div className="flex flex-col items-start gap-2 [&>div]:flex-col [&>div]:items-start">
+                  <ShareLinks url={pageUrl} title={post.title} />
                 </div>
-                <div className="flex flex-col">
-                  <span className="text-gray-900 font-bold text-sm leading-tight">By {post.author.name}</span>
-                  <span className="text-gray-400 text-xs font-medium">SabiDub Team</span>
+              </div>
+            </aside>
+
+            <article className="min-w-0">
+              <ArticleBody content={post.content} />
+
+              {post.tags?.length > 0 && (
+                <div className="mt-12 flex flex-wrap gap-2">
+                  {post.tags.map((tag) => (
+                    <span key={tag} className="rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-700">#{tag}</span>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-10 lg:hidden">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-400">Share this story</p>
+                <ShareLinks url={pageUrl} title={post.title} />
+              </div>
+
+              <div className="mt-10 flex items-center gap-4 rounded-2xl border border-gray-200 p-5">
+                <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-gray-100">
+                  <Image src={post.author?.profilePicture || "/images/jnr.jpg"} alt={authorName} fill sizes="56px" className="object-cover" />
+                </span>
+                <div>
+                  <p className="text-xs text-gray-500">Written by</p>
+                  <p className="font-bold text-gray-900">{authorName}</p>
+                  <p className="text-sm text-gray-500">SabiDub Team</p>
                 </div>
               </div>
 
-            </aside>
-          </div>
-        </section>
-        {/* Related Posts */}
-        <section className="px-4 sm:px-0 max-w-6xl mx-auto pb-20">
-          <div className="text-center mb-12">
-            <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">Read this next</h3>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10">
-            {related.map((rel) => (
-              <Link href={`/blog/${rel.slug}`} key={rel.id} className="block group">
-                <div className="relative w-full h-48 sm:h-64 rounded-xl overflow-hidden mb-4 sm:mb-6">
-                  <Image
-                    src={rel.image || "/images/2149156427.jpg"}
-                    alt={rel.title}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                  />
-                </div>
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2 group-hover:text-[#014751] transition-colors leading-tight">
-                    {rel.title}
-                  </h2>
-                  <p className="text-gray-500 text-base sm:text-lg leading-relaxed line-clamp-2 sm:line-clamp-3">
-                    {rel.excerpt}
-                  </p>
-                </div>
+              <Link href="/blog" className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#014751] hover:underline">
+                <ArrowLeft className="h-4 w-4" /> Back to all stories
               </Link>
-            ))}
+            </article>
+            <div className="hidden lg:block" />
           </div>
         </section>
+
+        {/* Related */}
+        {related.length > 0 && (
+          <section className="border-t border-gray-100 bg-[#FAFAF7] py-14 sm:py-20">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6">
+              <div className="flex items-end justify-between gap-4">
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Read this next</h2>
+                <Link href="/blog" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-[#014751] hover:underline">
+                  All stories <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+              <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {related.map((rel) => (
+                  <Link key={rel.id} href={`/blog/${rel.slug}`} className="group overflow-hidden rounded-2xl border border-gray-200 bg-white hover:border-[#014751]/30 transition-colors">
+                    <div className="relative aspect-[16/10] bg-gray-100">
+                      <Image src={rel.image || FALLBACK_IMAGE} alt={rel.title} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover group-hover:scale-[1.03] transition-transform duration-500" />
+                    </div>
+                    <div className="p-5">
+                      <p className="text-xs text-gray-500">{[rel.category, formatDate(rel.publishedAt || rel.createdAt)].filter(Boolean).join(" · ")}</p>
+                      <h3 className="mt-2 font-bold leading-snug text-gray-900 group-hover:text-[#014751] line-clamp-2">{rel.title}</h3>
+                      {rel.excerpt && <p className="mt-2 text-sm text-gray-600 line-clamp-2">{rel.excerpt}</p>}
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* CTA */}
+        <section className="py-16 sm:py-20">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6">
+            <div className="rounded-3xl bg-[#014751] px-6 py-12 sm:px-14 sm:py-14 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-bold text-white">Start practising on SabiDub</h2>
+                <p className="mt-2 text-white/70">WAEC, NECO and JAMB practice, free to start.</p>
+              </div>
+              <a
+                href="https://student.portal.sabidub.com"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FFEDB1] px-6 py-3.5 text-sm font-semibold text-[#014751] hover:bg-[#ffe594] transition-colors"
+              >
+                Get started free <ArrowRight className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
+        </section>
+
         <Footer showAppDownload={false} />
-      </motion.main>
+      </main>
     </>
   );
-} 
+}
