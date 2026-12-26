@@ -1,21 +1,18 @@
 import Head from "next/head";
 import Link from "next/link";
-import Footer from "../components/Footer";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useMemo, useState } from "react";
 import Navbar from "../components/Navbar";
-import { useState, useEffect } from "react";
+import Footer from "../components/Footer";
 
-const RANK_MEDAL: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
-
-type StudentTab = "top50" | "universities" | "secondary";
-type SchoolTab = "topUniversities" | "topSecondarySchools";
+type StudentTab = "top50" | "tertiary" | "secondary";
+type SchoolTab = "universities" | "secondary";
 
 interface LeaderboardEntry {
   id: string;
   rank: number;
   name: string;
   institution: string;
-  category: 'Tertiary' | 'Secondary';
+  category: "Tertiary" | "Secondary";
   department?: string;
   level?: string;
   class?: string;
@@ -32,7 +29,7 @@ interface SchoolLeaderboardEntry {
   shortName?: string;
   state: string;
   type: string;
-  category: 'University' | 'Secondary';
+  category: "University" | "Secondary";
   totalStudents: number;
   totalPoints: number;
   avgPoints: number;
@@ -40,323 +37,354 @@ interface SchoolLeaderboardEntry {
 
 interface LeaderboardData {
   top50?: LeaderboardEntry[];
-  tertiary: LeaderboardEntry[];
-  secondary: LeaderboardEntry[];
+  tertiary?: LeaderboardEntry[];
+  secondary?: LeaderboardEntry[];
   topUniversities?: SchoolLeaderboardEntry[];
   topSecondarySchools?: SchoolLeaderboardEntry[];
 }
 
-export default function Leaderboard() {
-    const [mainTab, setMainTab] = useState<"students" | "schools">("students");
-    const [studentTab, setStudentTab] = useState<StudentTab>("top50");
-    const [schoolTab, setSchoolTab] = useState<SchoolTab>("topUniversities");
-    const [isLoading, setIsLoading] = useState(true);
-    const [data, setData] = useState<LeaderboardData>({ tertiary: [], secondary: [] });
+const BRAND = "#014751";
 
-    useEffect(() => {
-        const fetchLeaderboard = async () => {
-            try {
-                const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/leaderboards`);
-                const json = await res.json();
-                if (json && Array.isArray(json.tertiary) && Array.isArray(json.secondary)) {
-                    setData(json);
-                    
-                    // Auto-switch to schools if user clicked a school-related stat or if students are empty
-                    // (Just a helper, not necessary)
-                } else {
-                    setData({ top50: [], tertiary: [], secondary: [], topUniversities: [], topSecondarySchools: [] });
-                }
-            } catch (err) {
-                console.error("Failed to fetch leaderboard", err);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-        fetchLeaderboard();
-    }, []);
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
 
-    const uniData = data.tertiary || [];
-    const secData = data.secondary || [];
-    const top50Data = data.top50 || [];
-    const topUniversities = data.topUniversities || [];
-    const topSecondarySchools = data.topSecondarySchools || [];
+function Trend({ previous, rank }: { previous?: number; rank: number }) {
+  const diff = (previous || rank) - rank;
+  if (diff > 0) return <span className="text-xs font-semibold text-emerald-600">▲ {diff}</span>;
+  if (diff < 0) return <span className="text-xs font-semibold text-rose-500">▼ {Math.abs(diff)}</span>;
+  return <span className="text-xs text-gray-300">—</span>;
+}
 
-    const hasAnyStudent = [...top50Data, ...uniData, ...secData].length > 0;
-    const hasAnySchool = [...topUniversities, ...topSecondarySchools].length > 0;
-
-    const activeStudentData = studentTab === "top50" ? top50Data : studentTab === "universities" ? uniData : secData;
-    const activeSchoolData: SchoolLeaderboardEntry[] = schoolTab === "topUniversities" ? topUniversities : topSecondarySchools;
-
+function Avatar({ name, image, size = 40 }: { name: string; image?: string; size?: number }) {
+  if (image) {
     return (
-        <>
-            <Head>
-                <title>Leaderboard | SabiDub — Top Nigerian Students & Schools</title>
-                <meta name="description" content="See the top-performing Nigerian students and schools ranked by academic performance, quiz points, and competition results." />
-                <meta name="viewport" content="width=device-width, initial-scale=1" />
-            </Head>
-
-            <motion.main initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="min-h-screen bg-white">
-                <Navbar />
-
-                {/* ── HERO ── */}
-                <section className="relative pt-36 sm:pt-44 pb-20 px-6 bg-white overflow-hidden border-b border-gray-50">
-                    <div className="absolute inset-0 opacity-[0.03]"
-                        style={{ backgroundImage: "radial-gradient(circle at 1px 1px, #014751 1px, transparent 0)", backgroundSize: "40px 40px" }} />
-                    <div className="absolute top-20 right-0 w-80 h-80 bg-[#FFEDB1]/40 rounded-full blur-[100px] pointer-events-none" />
-                    <div className="absolute bottom-0 left-10 w-64 h-64 bg-[#014751]/10 rounded-full blur-[80px] pointer-events-none" />
-
-                    <div className="max-w-6xl mx-auto relative z-10 text-center">
-                        <motion.span initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
-                            className="inline-block px-4 py-1.5 bg-[#014751]/8 border border-[#014751]/10 text-[#014751] text-xs font-extrabold uppercase tracking-[0.25em] rounded-full mb-8">
-                            🏆 Live Rankings
-                        </motion.span>
-                        <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-                            className="text-4xl sm:text-6xl lg:text-7xl font-black text-gray-900 leading-[1.05] tracking-tight mb-6">
-                            Nigeria&apos;s Top<br />
-                            <span className="text-[#014751]">Students & Schools</span>
-                        </motion.h1>
-                        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.25 }}
-                            className="text-gray-500 text-lg sm:text-xl max-w-2xl mx-auto font-medium mb-12">
-                            Real-time rankings powered by quiz performance, academic scores, and competition results.
-                        </motion.p>
-
-                        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}
-                            className="flex flex-wrap justify-center gap-8 text-center mb-16">
-                            {[
-                                { value: uniData.length.toLocaleString(), label: "Tertiary Students", key: "students" as const },
-                                { value: secData.length.toLocaleString(), label: "Secondary Students", key: "students" as const },
-                                { value: topUniversities.length.toLocaleString(), label: "Universities Ranked", key: "schools" as const },
-                                { value: topSecondarySchools.length.toLocaleString(), label: "Schools Ranked", key: "schools" as const },
-                            ].map(s => (
-                                <button key={s.label} onClick={() => setMainTab(s.key)} className="group hover:scale-105 transition-transform">
-                                    <p className="text-3xl sm:text-4xl font-black text-[#014751] group-hover:text-[#016d7a] transition-colors">{isLoading ? "—" : s.value}</p>
-                                    <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mt-1">{s.label}</p>
-                                </button>
-                            ))}
-                        </motion.div>
-                    </div>
-                </section>
-
-                {/* ── STICKY NAVIGATION ── */}
-                <div className="sticky top-[64px] z-40 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-sm transition-all duration-300">
-                    <div className="max-w-6xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-                        {/* Main Toggle */}
-                        <div className="flex bg-gray-100 rounded-[20px] p-1 gap-1 border border-gray-200/50 shadow-inner">
-                            <button onClick={() => setMainTab("students")}
-                                className={`px-6 py-2.5 rounded-[16px] text-xs sm:text-sm font-black transition-all flex items-center gap-2 ${mainTab === "students" ? "bg-white text-[#014751] shadow-md scale-100" : "text-gray-400 hover:text-gray-600 grayscale active:scale-95 text-[11px]"}`}>
-                                👤 Students
-                            </button>
-                            <button onClick={() => setMainTab("schools")}
-                                className={`px-6 py-2.5 rounded-[16px] text-xs sm:text-sm font-black transition-all flex items-center gap-2 ${mainTab === "schools" ? "bg-white text-[#014751] shadow-md scale-100" : "text-gray-400 hover:text-gray-600 grayscale active:scale-95 text-[11px]"}`}>
-                                🏛️ Schools
-                            </button>
-                        </div>
-
-                        {/* Sub-Tabs (Conditional) */}
-                        <AnimatePresence mode="wait">
-                            {mainTab === "students" ? (
-                                <motion.div key="st" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }}
-                                    className="flex bg-gray-50 border border-gray-100 rounded-2xl p-1 gap-1">
-                                    {([
-                                        { key: "top50", label: "🌟 Top 50" },
-                                        { key: "universities", label: "🎓 Tertiary" },
-                                        { key: "secondary", label: "🏫 Secondary" },
-                                    ] as { key: StudentTab; label: string }[]).map(t => (
-                                        <button key={t.key} onClick={() => setStudentTab(t.key)}
-                                            className={`whitespace-nowrap px-4 py-1.5 rounded-xl text-[10px] sm:text-xs font-extrabold transition-all ${studentTab === t.key ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}>
-                                            {t.label}
-                                        </button>
-                                    ))}
-                                </motion.div>
-                            ) : (
-                                <motion.div key="sc" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }}
-                                    className="flex bg-gray-50 border border-gray-100 rounded-2xl p-1 gap-1">
-                                    {([
-                                        { key: "topUniversities", label: "🎓 Universities" },
-                                        { key: "topSecondarySchools", label: "🏫 Secondary" },
-                                    ] as { key: SchoolTab; label: string }[]).map(t => (
-                                        <button key={t.key} onClick={() => setSchoolTab(t.key)}
-                                            className={`whitespace-nowrap px-4 py-1.5 rounded-xl text-[10px] sm:text-xs font-extrabold transition-all ${schoolTab === t.key ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}>
-                                            {t.label}
-                                        </button>
-                                    ))}
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-                    </div>
-                </div>
-
-                {/* ══════════════════════════════════════════════
-                    RANKING LIST SECTION
-                ══════════════════════════════════════════════ */}
-                <section className="px-6 pt-10 pb-20 bg-white min-h-[500px]">
-                    <div className="max-w-6xl mx-auto">
-                        <AnimatePresence mode="wait">
-                            {mainTab === "students" ? (
-                                <motion.div key="students-list" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-3">
-                                    <div className="mb-6">
-                                        <h2 className="text-2xl font-black text-gray-900">World-Class Students</h2>
-                                        <p className="text-sm text-gray-500 font-medium">Nigerian students ranked by academic performance and quiz excellence.</p>
-                                    </div>
-
-                                    {isLoading ? (
-                                        <div className="py-20 text-center">
-                                            <div className="w-8 h-8 rounded-full border-4 border-gray-200 border-t-[#014751] animate-spin mx-auto mb-4" />
-                                            <p className="text-sm font-bold text-gray-500">Loading student rankings...</p>
-                                        </div>
-                                    ) : !hasAnyStudent ? (
-                                        <div className="py-20 text-center bg-gray-50 rounded-3xl border border-gray-100">
-                                            <div className="text-4xl mb-4">📊</div>
-                                            <p className="text-lg font-bold text-gray-900 mb-1">No student rankings yet</p>
-                                            <p className="text-sm text-gray-500">Take a quiz to appear on the leaderboard.</p>
-                                        </div>
-                                    ) : (
-                                        activeStudentData.map((student, i) => {
-                                            const rank = student.rank;
-                                            const rowStyle = rank === 1 ? "bg-[#014751]/5 border-[#014751]/25 shadow-sm"
-                                                : rank === 2 ? "bg-gray-50 border-gray-300/60"
-                                                : rank === 3 ? "bg-amber-50/60 border-amber-200/60"
-                                                : "bg-white border-gray-100 hover:border-gray-200";
-                                            const diff = (student.previousRank || rank) - rank;
-
-                                            return (
-                                                <motion.div key={`s-${studentTab}-${student.id}`}
-                                                    initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                                                    transition={{ delay: Math.min(i * 0.015, 0.2) }}
-                                                    className={`flex items-center gap-4 sm:gap-6 p-4 sm:p-5 rounded-2xl border transition-all hover:shadow-md ${rowStyle}`}>
-                                                    <div className="w-10 text-center flex-shrink-0">
-                                                        {RANK_MEDAL[rank] ? <span className="text-2xl leading-none">{RANK_MEDAL[rank]}</span> : <span className="text-sm font-black text-gray-400">#{rank}</span>}
-                                                    </div>
-                                                    <div className="flex-1 min-w-0">
-                                                        <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                                                            <h3 className="font-black text-gray-900 text-sm sm:text-base truncate">{student.name}</h3>
-                                                            <span className={`text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full ${student.category === "Tertiary" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"}`}>
-                                                                {student.category}
-                                                            </span>
-                                                        </div>
-                                                        <p className="text-xs text-gray-500 font-bold truncate">🏫 {student.institution || "Unknown"}</p>
-                                                        {(student.department || student.class) && (
-                                                            <p className="text-[10px] text-gray-400 font-bold mt-0.5 uppercase tracking-wider">
-                                                                {student.department || student.class}{student.level ? ` · Level ${student.level}` : ""}
-                                                            </p>
-                                                        )}
-                                                    </div>
-                                                    <div className="hidden sm:flex items-center gap-6 flex-shrink-0">
-                                                        <div className="text-center min-w-[60px]">
-                                                            <p className="text-lg font-black text-[#014751]">{student.points.toLocaleString()}</p>
-                                                            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Points</p>
-                                                        </div>
-                                                        <div className="text-center min-w-[50px]">
-                                                            <p className="text-lg font-black text-gray-800">{student.competitions}</p>
-                                                            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Wins</p>
-                                                        </div>
-                                                        <div className="text-center min-w-[50px]">
-                                                            {diff > 0 ? <p className="text-sm font-black text-green-500">▲ {diff}</p> : diff < 0 ? <p className="text-sm font-black text-red-400">▼ {Math.abs(diff)}</p> : <p className="text-sm font-black text-gray-400">–</p>}
-                                                            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Trend</p>
-                                                        </div>
-                                                    </div>
-                                                    <div className="sm:hidden flex-shrink-0 text-right">
-                                                        <p className="text-lg font-black text-[#014751]">{student.points.toLocaleString()}</p>
-                                                        {diff > 0 ? <p className="text-xs font-black text-green-500">▲ {diff}</p> : diff < 0 ? <p className="text-xs font-black text-red-400">▼ {Math.abs(diff)}</p> : <p className="text-xs font-black text-gray-400">–</p>}
-                                                    </div>
-                                                </motion.div>
-                                            );
-                                        })
-                                    )}
-                                </motion.div>
-                            ) : (
-                                <motion.div key="schools-list" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-3">
-                                    <div className="mb-6">
-                                        <h2 className="text-2xl font-black text-gray-900">Academic Institutions</h2>
-                                        <p className="text-sm text-gray-500 font-medium">Schools ranked by their students&apos; combined quiz performance.</p>
-                                    </div>
-
-                                    {isLoading ? (
-                                        <div className="py-20 text-center">
-                                            <div className="w-8 h-8 rounded-full border-4 border-gray-200 border-t-[#014751] animate-spin mx-auto mb-4" />
-                                            <p className="text-sm font-bold text-gray-500">Loading school rankings...</p>
-                                        </div>
-                                    ) : !hasAnySchool ? (
-                                        <div className="py-20 text-center bg-white rounded-3xl border border-gray-100">
-                                            <div className="text-4xl mb-4">🏛️</div>
-                                            <p className="text-lg font-bold text-gray-900 mb-1">No school rankings yet</p>
-                                            <p className="text-sm text-gray-500">Schools will appear here once their students start taking quizzes.</p>
-                                        </div>
-                                    ) : (
-                                        activeSchoolData.map((school, i) => {
-                                            const rank = school.rank;
-                                            const rowStyle = rank === 1 ? "bg-[#014751]/5 border-[#014751]/25 shadow-sm"
-                                                : rank === 2 ? "bg-gray-100 border-gray-300/60"
-                                                : rank === 3 ? "bg-amber-50/60 border-amber-200/60"
-                                                : "bg-white border-gray-100 hover:border-gray-200";
-
-                                            return (
-                                                <motion.div key={`sch-${schoolTab}-${school.id}`}
-                                                    initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                                                    transition={{ delay: Math.min(i * 0.015, 0.2) }}
-                                                    className={`flex items-center gap-4 sm:gap-6 p-4 sm:p-5 rounded-2xl border transition-all hover:shadow-md ${rowStyle}`}>
-                                                    <div className="w-10 text-center flex-shrink-0">
-                                                        {RANK_MEDAL[rank] ? <span className="text-2xl leading-none">{RANK_MEDAL[rank]}</span> : <span className="text-sm font-black text-gray-400">#{rank}</span>}
-                                                    </div>
-                                                    <div className="flex-1 min-w-0">
-                                                        <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                                                            <h3 className="font-black text-gray-900 text-sm sm:text-base truncate">{school.name}</h3>
-                                                            {school.type && school.type !== 'Unknown' && (
-                                                                <span className={`text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full ${school.type === "Federal" ? "bg-blue-100 text-blue-700" : school.type === "State" ? "bg-green-100 text-green-700" : "bg-purple-100 text-purple-700"}`}>
-                                                                    {school.type}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                        <p className="text-xs text-gray-400 font-bold">📍 {school.state} · {school.totalStudents.toLocaleString()} students</p>
-                                                    </div>
-                                                    <div className="hidden sm:flex items-center gap-8 flex-shrink-0">
-                                                        <div className="text-center min-w-[70px]">
-                                                            <p className="text-lg font-black text-[#014751]">{school.totalPoints.toLocaleString()}</p>
-                                                            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Total Pts</p>
-                                                        </div>
-                                                        <div className="text-center min-w-[70px]">
-                                                            <p className="text-lg font-black text-gray-800">{school.avgPoints.toLocaleString()}</p>
-                                                            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Avg Pts</p>
-                                                        </div>
-                                                    </div>
-                                                    <div className="sm:hidden flex-shrink-0 text-right">
-                                                        <p className="text-lg font-black text-[#014751]">{school.totalPoints.toLocaleString()}</p>
-                                                        <p className="text-[10px] font-bold text-gray-400 uppercase">Total Pts</p>
-                                                    </div>
-                                                </motion.div>
-                                            );
-                                        })
-                                    )}
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-                    </div>
-                </section>
-
-                {/* ── CTA ── */}
-                <section className="px-6 py-24 bg-white">
-                    <div className="max-w-4xl mx-auto bg-[#014751] rounded-[48px] p-10 sm:p-16 text-center relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-[#FFEDB1]/10 rounded-full blur-[60px] pointer-events-none" />
-                        <p className="text-[11px] font-extrabold uppercase tracking-[0.3em] text-white/40 mb-4">Climb The Ranks</p>
-                        <h2 className="text-3xl sm:text-4xl font-black text-white leading-tight mb-6">
-                            Start Taking Quizzes &<br />
-                            <span className="text-[#FFEDB1]">Join the Leaderboard</span>
-                        </h2>
-                        <p className="text-white/60 max-w-md mx-auto mb-10 font-medium">
-                            Compete with students nationwide. Track your performance and put your school on the map!
-                        </p>
-                        <Link href="https://student.portal.sabidub.com"
-                            className="inline-flex items-center gap-3 px-8 py-4 bg-[#FFEDB1] text-[#014751] rounded-2xl font-black text-sm uppercase tracking-widest hover:scale-105 transition-all active:scale-95 shadow-xl">
-                            Join the Challenge
-                            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M17 8l4 4-4 4M21 12H3" />
-                            </svg>
-                        </Link>
-                    </div>
-                </section>
-
-                <Footer />
-            </motion.main>
-        </>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={image} alt="" width={size} height={size} className="rounded-full object-cover bg-gray-100 shrink-0" style={{ width: size, height: size }} />
     );
+  }
+  return (
+    <span
+      className="rounded-full bg-[#014751]/8 text-[#014751] font-bold flex items-center justify-center shrink-0"
+      style={{ width: size, height: size, fontSize: size * 0.36 }}
+    >
+      {initials(name) || "?"}
+    </span>
+  );
+}
+
+function Segmented<T extends string>({ value, onChange, items }: { value: T; onChange: (v: T) => void; items: { value: T; label: string; count?: number }[] }) {
+  return (
+    <div className="inline-flex rounded-xl bg-gray-100 p-1">
+      {items.map((it) => (
+        <button
+          key={it.value}
+          onClick={() => onChange(it.value)}
+          className={`px-3.5 sm:px-4 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap ${value === it.value ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-800"}`}
+        >
+          {it.label}
+          {typeof it.count === "number" && it.count > 0 && <span className="ml-1.5 text-xs font-medium text-gray-400">{it.count}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const PODIUM_STYLE: Record<number, { ring: string; badge: string; label: string }> = {
+  1: { ring: "border-[#014751] bg-[#014751] text-white", badge: "bg-[#FFEDB1] text-[#014751]", label: "1st" },
+  2: { ring: "border-gray-200 bg-white", badge: "bg-gray-100 text-gray-700", label: "2nd" },
+  3: { ring: "border-amber-200 bg-amber-50/60", badge: "bg-amber-100 text-amber-800", label: "3rd" },
+};
+
+export default function Leaderboard() {
+  const [view, setView] = useState<"students" | "schools">("students");
+  const [studentTab, setStudentTab] = useState<StudentTab>("top50");
+  const [schoolTab, setSchoolTab] = useState<SchoolTab>("universities");
+  const [query, setQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [data, setData] = useState<LeaderboardData>({});
+
+  const load = async () => {
+    setLoading(true);
+    setFailed(false);
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/leaderboards`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = (await res.json()) as LeaderboardData;
+      setData(json && typeof json === "object" ? json : {});
+    } catch (err) {
+      console.error("Failed to fetch leaderboard", err);
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const lists = {
+    top50: data.top50 || [],
+    tertiary: data.tertiary || [],
+    secondary: data.secondary || [],
+    universities: data.topUniversities || [],
+    secondarySchools: data.topSecondarySchools || [],
+  };
+
+  const q = query.trim().toLowerCase();
+  const students = useMemo(() => {
+    const list = [...(lists[studentTab] || [])].sort((a, b) => a.rank - b.rank);
+    return q ? list.filter((s) => `${s.name} ${s.institution} ${s.department || ""} ${s.class || ""}`.toLowerCase().includes(q)) : list;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, studentTab, q]);
+  const schools = useMemo(() => {
+    const list = [...(schoolTab === "universities" ? lists.universities : lists.secondarySchools)].sort((a, b) => a.rank - b.rank);
+    return q ? list.filter((s) => `${s.name} ${s.shortName || ""} ${s.state} ${s.type}`.toLowerCase().includes(q)) : list;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, schoolTab, q]);
+
+  // Podium only on the full, unfiltered list.
+  const showPodium = !q;
+  const studentPodium = showPodium ? students.filter((s) => s.rank <= 3).slice(0, 3) : [];
+  const studentRest = showPodium ? students.filter((s) => !studentPodium.includes(s)) : students;
+  const schoolPodium = showPodium ? schools.filter((s) => s.rank <= 3).slice(0, 3) : [];
+  const schoolRest = showPodium ? schools.filter((s) => !schoolPodium.includes(s)) : schools;
+  // Display order 2-1-3 on wide screens so 1st sits in the middle.
+  const podiumOrder = <T extends { rank: number }>(items: T[]) =>
+    [items.find((i) => i.rank === 2), items.find((i) => i.rank === 1), items.find((i) => i.rank === 3)].filter(Boolean) as T[];
+
+  const empty = view === "students" ? students.length === 0 : schools.length === 0;
+
+  return (
+    <>
+      <Head>
+        <title>Leaderboard | SabiDub — Top Nigerian Students & Schools</title>
+        <meta name="description" content="See the top-performing Nigerian students and schools, ranked by SabiDub quiz points and competition results." />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+      </Head>
+
+      <main className="min-h-screen bg-[#FAFAF7]">
+        <Navbar />
+
+        {/* Hero */}
+        <section className="pt-32 sm:pt-40 pb-10 px-5 bg-white border-b border-gray-100">
+          <div className="max-w-5xl mx-auto">
+            <p className="text-sm font-semibold text-[#014751] mb-3">Leaderboard</p>
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-gray-900 leading-[1.1]">
+              Nigeria&apos;s top students <span className="text-[#014751]">and schools</span>
+            </h1>
+            <p className="mt-4 text-base sm:text-lg text-gray-500 max-w-2xl">
+              Ranked by points from SabiDub quizzes, practice and competitions. Every correct answer counts.
+            </p>
+
+            <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {[
+                { label: "Tertiary students", value: lists.tertiary.length, go: () => { setView("students"); setStudentTab("tertiary"); } },
+                { label: "Secondary students", value: lists.secondary.length, go: () => { setView("students"); setStudentTab("secondary"); } },
+                { label: "Universities", value: lists.universities.length, go: () => { setView("schools"); setSchoolTab("universities"); } },
+                { label: "Secondary schools", value: lists.secondarySchools.length, go: () => { setView("schools"); setSchoolTab("secondary"); } },
+              ].map((s) => (
+                <button key={s.label} onClick={s.go} className="text-left rounded-xl border border-gray-100 bg-[#FAFAF7] px-4 py-3 hover:border-[#014751]/30 transition">
+                  <p className="text-2xl font-black text-[#014751] tabular-nums">{loading ? "—" : s.value.toLocaleString()}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">{s.label} ranked</p>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Controls */}
+        <div className="sticky top-[64px] z-30 bg-[#FAFAF7]/95 backdrop-blur border-b border-gray-100">
+          <div className="max-w-5xl mx-auto px-5 py-3 flex flex-col lg:flex-row lg:items-center gap-3">
+            <Segmented
+              value={view}
+              onChange={(v) => { setView(v); setQuery(""); }}
+              items={[{ value: "students", label: "Students" }, { value: "schools", label: "Schools" }]}
+            />
+            <div className="overflow-x-auto -mx-1 px-1">
+              {view === "students" ? (
+                <Segmented
+                  value={studentTab}
+                  onChange={setStudentTab}
+                  items={[
+                    { value: "top50", label: "Top 50" },
+                    { value: "tertiary", label: "Tertiary" },
+                    { value: "secondary", label: "Secondary" },
+                  ]}
+                />
+              ) : (
+                <Segmented
+                  value={schoolTab}
+                  onChange={setSchoolTab}
+                  items={[
+                    { value: "universities", label: "Universities" },
+                    { value: "secondary", label: "Secondary schools" },
+                  ]}
+                />
+              )}
+            </div>
+            <div className="relative lg:ml-auto lg:w-72">
+              <svg className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" strokeLinecap="round" />
+              </svg>
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={view === "students" ? "Search name or school" : "Search school or state"}
+                className="w-full h-10 rounded-xl border border-gray-200 bg-white pl-9 pr-3 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#014751]/20 focus:border-[#014751]"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Rankings */}
+        <section className="px-5 py-8 sm:py-10">
+          <div className="max-w-5xl mx-auto">
+            {loading ? (
+              <div className="space-y-2" aria-busy="true">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div key={i} className="h-16 rounded-xl bg-white border border-gray-100 animate-pulse" />
+                ))}
+              </div>
+            ) : failed ? (
+              <div className="rounded-2xl border border-gray-100 bg-white py-16 text-center">
+                <p className="text-base font-semibold text-gray-900">We couldn&apos;t load the rankings</p>
+                <p className="mt-1 text-sm text-gray-500">Check your connection and try again.</p>
+                <button onClick={load} className="mt-5 h-10 px-5 rounded-xl bg-[#014751] text-white text-sm font-semibold hover:bg-[#01606d]">Try again</button>
+              </div>
+            ) : empty ? (
+              <div className="rounded-2xl border border-gray-100 bg-white py-16 text-center">
+                <p className="text-base font-semibold text-gray-900">{q ? `No results for “${query}”` : "No rankings here yet"}</p>
+                <p className="mt-1 text-sm text-gray-500">
+                  {q ? "Try a different name." : view === "students" ? "Take a quiz on SabiDub to appear here." : "Schools appear once their students start taking quizzes."}
+                </p>
+              </div>
+            ) : view === "students" ? (
+              <>
+                {studentPodium.length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6 sm:items-end">
+                    {podiumOrder(studentPodium).map((s) => {
+                      const st = PODIUM_STYLE[s.rank];
+                      const first = s.rank === 1;
+                      return (
+                        <div key={s.id} className={`rounded-2xl border p-5 text-center ${st.ring} ${first ? "sm:pb-7 sm:pt-7 shadow-lg shadow-[#014751]/10" : ""} ${s.rank === 1 ? "order-first sm:order-none" : ""}`}>
+                          <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${st.badge}`}>{st.label}</span>
+                          <div className="mt-3 flex justify-center"><Avatar name={s.name} image={s.profileImage} size={first ? 64 : 52} /></div>
+                          <p className={`mt-3 font-bold truncate ${first ? "text-lg" : "text-base text-gray-900"}`}>{s.name}</p>
+                          <p className={`text-xs truncate ${first ? "text-white/70" : "text-gray-500"}`}>{s.institution || "—"}</p>
+                          <p className={`mt-3 text-2xl font-black tabular-nums ${first ? "text-[#FFEDB1]" : "text-[#014751]"}`}>{s.points.toLocaleString()}</p>
+                          <p className={`text-xs ${first ? "text-white/60" : "text-gray-400"}`}>points</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {studentRest.length > 0 && (
+                  <div className="rounded-2xl border border-gray-100 bg-white overflow-hidden">
+                    <div className="hidden sm:grid grid-cols-[3rem_1fr_6rem_5rem_4rem] gap-3 px-5 py-2.5 text-xs font-medium text-gray-400 border-b border-gray-100">
+                      <span>Rank</span><span>Student</span><span className="text-right">Points</span><span className="text-right">Wins</span><span className="text-right">Trend</span>
+                    </div>
+                    <ul className="divide-y divide-gray-50">
+                      {studentRest.map((s) => (
+                        <li key={`${studentTab}-${s.id}`} className="grid grid-cols-[2.5rem_1fr_auto] sm:grid-cols-[3rem_1fr_6rem_5rem_4rem] items-center gap-3 px-4 sm:px-5 py-3 hover:bg-[#FAFAF7]">
+                          <span className="text-sm font-bold text-gray-400 tabular-nums">{s.rank}</span>
+                          <div className="flex items-center gap-3 min-w-0">
+                            <Avatar name={s.name} image={s.profileImage} size={36} />
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold text-gray-900 truncate">{s.name}</p>
+                              <p className="text-xs text-gray-500 truncate">
+                                {s.institution || "—"}
+                                {(s.department || s.class) && <> · {s.department || s.class}{s.level ? ` · ${s.level}L` : ""}</>}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="text-right sm:contents">
+                            <span className="block sm:text-right text-sm font-bold text-[#014751] tabular-nums">{s.points.toLocaleString()}</span>
+                            <span className="hidden sm:block text-right text-sm text-gray-700 tabular-nums">{s.competitions}</span>
+                            <span className="block sm:text-right"><Trend previous={s.previousRank} rank={s.rank} /></span>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                {schoolPodium.length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6 sm:items-end">
+                    {podiumOrder(schoolPodium).map((s) => {
+                      const st = PODIUM_STYLE[s.rank];
+                      const first = s.rank === 1;
+                      return (
+                        <div key={s.id} className={`rounded-2xl border p-5 text-center ${st.ring} ${first ? "sm:pb-7 sm:pt-7 shadow-lg shadow-[#014751]/10 order-first sm:order-none" : ""}`}>
+                          <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${st.badge}`}>{st.label}</span>
+                          <p className={`mt-3 font-bold leading-snug line-clamp-2 ${first ? "text-lg" : "text-base text-gray-900"}`}>{s.name}</p>
+                          <p className={`mt-1 text-xs ${first ? "text-white/70" : "text-gray-500"}`}>{s.state}{s.type && s.type !== "Unknown" ? ` · ${s.type}` : ""}</p>
+                          <p className={`mt-3 text-2xl font-black tabular-nums ${first ? "text-[#FFEDB1]" : "text-[#014751]"}`}>{s.totalPoints.toLocaleString()}</p>
+                          <p className={`text-xs ${first ? "text-white/60" : "text-gray-400"}`}>points · {s.totalStudents.toLocaleString()} students</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {schoolRest.length > 0 && (
+                  <div className="rounded-2xl border border-gray-100 bg-white overflow-hidden">
+                    <div className="hidden sm:grid grid-cols-[3rem_1fr_6rem_6rem_6rem] gap-3 px-5 py-2.5 text-xs font-medium text-gray-400 border-b border-gray-100">
+                      <span>Rank</span><span>School</span><span className="text-right">Students</span><span className="text-right">Avg points</span><span className="text-right">Total points</span>
+                    </div>
+                    <ul className="divide-y divide-gray-50">
+                      {schoolRest.map((s) => (
+                        <li key={`${schoolTab}-${s.id}`} className="grid grid-cols-[2.5rem_1fr_auto] sm:grid-cols-[3rem_1fr_6rem_6rem_6rem] items-center gap-3 px-4 sm:px-5 py-3 hover:bg-[#FAFAF7]">
+                          <span className="text-sm font-bold text-gray-400 tabular-nums">{s.rank}</span>
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-gray-900 truncate">{s.name}</p>
+                            <p className="text-xs text-gray-500 truncate">
+                              {s.state || "—"}{s.type && s.type !== "Unknown" ? ` · ${s.type}` : ""}
+                              <span className="sm:hidden"> · {s.totalStudents.toLocaleString()} students</span>
+                            </p>
+                          </div>
+                          <span className="hidden sm:block text-right text-sm text-gray-700 tabular-nums">{s.totalStudents.toLocaleString()}</span>
+                          <span className="hidden sm:block text-right text-sm text-gray-700 tabular-nums">{s.avgPoints.toLocaleString()}</span>
+                          <span className="text-right text-sm font-bold text-[#014751] tabular-nums">{s.totalPoints.toLocaleString()}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </section>
+
+        {/* Call to action */}
+        <section className="px-5 pb-20">
+          <div className="max-w-5xl mx-auto rounded-3xl p-8 sm:p-12 flex flex-col sm:flex-row sm:items-center gap-6" style={{ backgroundColor: BRAND }}>
+            <div className="flex-1">
+              <h2 className="text-2xl sm:text-3xl font-black text-white leading-tight">Want to see your name here?</h2>
+              <p className="mt-2 text-white/70 max-w-md">Take quizzes, win 1v1 challenges and put your school on the map.</p>
+            </div>
+            <Link
+              href="https://student.portal.sabidub.com"
+              className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-xl bg-[#FFEDB1] text-[#014751] font-bold text-sm hover:brightness-95 transition shrink-0"
+            >
+              Start practising
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M17 8l4 4-4 4M21 12H3" /></svg>
+            </Link>
+          </div>
+        </section>
+
+        <Footer />
+      </main>
+    </>
+  );
 }
