@@ -428,6 +428,12 @@ export default function AdmissionChecker() {
     }, [fetchAdmissionResults, router]);
 
     const checkAdmission = async () => {
+        // Every course needs 4 UTME subjects; with fewer, nothing can match.
+        const filledUtme = utmeSubjects.filter(s => s && s.trim());
+        if (filledUtme.length < 4) {
+            showAlert('Add all 4 UTME subjects', `You have picked ${filledUtme.length} of 4 UTME subjects. Every course needs 4, so pick the rest before checking.`, 'error');
+            return;
+        }
         setIsChecking(true);
         // Capture whether this run is a resume/re-use of a previous paymentId.
         // After the API responds we use this to decide whether to restore form subjects.
@@ -1780,7 +1786,10 @@ export default function AdmissionChecker() {
                                                 </div>
                                             ) : (
                                                 (usageInfo?.planName?.toLowerCase().includes('premium') || usageInfo?.planName?.toLowerCase().includes('standard')) ? (
-                                                    <div className="p-12 text-center text-gray-400 border-2 border-dashed rounded-3xl">No alternative suggestions found for your profile.</div>
+                                                    <div className="p-12 text-center text-gray-500 border-2 border-dashed rounded-3xl space-y-2">
+                                                        <p className="font-semibold text-gray-700">No other courses to suggest yet</p>
+                                                        <p className="text-sm">We couldn&apos;t find a course you qualify for with these subjects. Check that all 4 UTME subjects are filled in and match the course, then run the check again.</p>
+                                                    </div>
                                                 ) : (
                                                     <div className="p-12 text-center text-gray-400 border-2 border-dashed rounded-3xl">Course suggestions are available on the Standard and Premium plans.</div>
                                                 )
