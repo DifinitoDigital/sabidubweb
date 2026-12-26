@@ -307,7 +307,7 @@ export default function Home() {
                 className="relative mx-auto w-full max-w-[540px] aspect-square"
               >
                 <div className="absolute inset-[10%] rounded-full bg-white/50 blur-2xl" />
-                <div className="absolute inset-0 flex items-center justify-center [perspective:1200px]">
+                <div className="absolute inset-0 flex items-center justify-center [perspective:1200px] lg:translate-x-12">
                   <div className="logo3d relative h-[62%] aspect-[371/545]">
                     {Array.from({ length: 12 }).map((_, i) => (
                       <div
@@ -317,28 +317,11 @@ export default function Home() {
                         style={{
                           backgroundImage: "url(/images/favicon-black.png)",
                           transform: `translateZ(${(i - 11) * 2}px)`,
-                          // back layers are darker grey so the edge reads as depth
-                          filter: i === 11 ? "grayscale(0.45)" : `grayscale(0.8) brightness(${0.75 + i * 0.02})`,
-                          opacity: i === 11 ? 0.5 : 0.18,
+                          // front face in full colour; back layers slightly darker so the edge reads as depth
+                          filter: i === 11 ? "saturate(1.35) contrast(1.05)" : `saturate(1.2) brightness(${0.6 + i * 0.03})`,
                         }}
                       />
                     ))}
-                    {/* light grey tint over the front face */}
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gray-300/30"
-                      style={{
-                        WebkitMaskImage: "url(/images/favicon-black.png)",
-                        maskImage: "url(/images/favicon-black.png)",
-                        WebkitMaskSize: "contain",
-                        maskSize: "contain",
-                        WebkitMaskRepeat: "no-repeat",
-                        maskRepeat: "no-repeat",
-                        WebkitMaskPosition: "center",
-                        maskPosition: "center",
-                        transform: "translateZ(1px)",
-                      }}
-                    />
                   </div>
                 </div>
                 <span className="sr-only">SabiDub logo</span>
