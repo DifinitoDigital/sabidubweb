@@ -842,32 +842,45 @@ export default function Home() {
                     <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E6F5EC] text-[#014751]">
                       <GraduationCap className="h-5 w-5" />
                     </div>
-                    <h3 className="mt-4 text-lg font-bold">Student or corps member</h3>
+                    <h3 className="mt-4 text-lg font-bold">Student or NYSC corps member</h3>
                     <p className="mt-1.5 flex-1 text-sm text-gray-600 leading-relaxed">
-                      Practice questions, admission checker, NYSC yearbook and travel pods.
+                      For secondary school, JAMB and university students, and corps members. Practice questions, admission checker, NYSC yearbook and travel pods.
                     </p>
                     <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#014751]">
-                      Open student portal <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+                      Sign up or sign in <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
                     </span>
                   </a>
 
-                  <a
-                    href="https://portal.sabidub.com/auth/school/signin"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex flex-col rounded-2xl border border-gray-200 p-6 hover:border-[#014751] hover:shadow-md transition-all"
-                  >
+                  <div className="flex flex-col rounded-2xl border border-gray-200 p-6">
                     <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
                       <School className="h-5 w-5" />
                     </div>
-                    <h3 className="mt-4 text-lg font-bold">School administrator</h3>
-                    <p className="mt-1.5 flex-1 text-sm text-gray-600 leading-relaxed">
-                      Student records, results, timetables and secure school elections.
+                    <h3 className="mt-4 text-lg font-bold">School or teacher</h3>
+                    <p className="mt-1.5 text-sm text-gray-600 leading-relaxed">
+                      For school owners, principals and teachers. Pick what you want to do:
                     </p>
-                    <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#014751]">
-                      Open school portal <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
-                    </span>
-                  </a>
+                    <div className="mt-4 flex flex-col gap-2">
+                      {[
+                        { href: "https://portal.sabidub.com/auth/school/signup", label: "Register a new school", hint: "First time? Add your school" },
+                        { href: "https://portal.sabidub.com/auth/school/signin", label: "School admin sign in", hint: "Your school already has an account" },
+                        { href: "https://portal.sabidub.com/auth/staff/signin", label: "Teacher or staff sign in", hint: "Use the Staff ID your school gave you" },
+                      ].map((o) => (
+                        <a
+                          key={o.href}
+                          href={o.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group flex items-center justify-between gap-3 rounded-xl border border-gray-200 px-4 py-2.5 hover:border-[#014751] hover:bg-[#F2FAF5] transition-colors"
+                        >
+                          <span>
+                            <span className="block text-sm font-semibold text-[#014751]">{o.label}</span>
+                            <span className="block text-xs text-gray-500">{o.hint}</span>
+                          </span>
+                          <ArrowRight className="h-4 w-4 shrink-0 text-[#014751] group-hover:translate-x-0.5 transition-transform" />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
                 </div>
 
                 <p className="mt-6 text-center text-sm text-gray-500">
