@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Clock, Link2 } from "lucide-react";
 import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
+import ArticleBody from "../../components/ArticleBody";
 import { GetServerSideProps } from "next";
 
 // Types for the API response
@@ -110,45 +111,6 @@ const formatDate = (iso?: string) => {
   const d = new Date(iso);
   return isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 };
-
-// Renders the plain-text post body: "## " / "### " headings, "- " or "* " bullets, paragraphs.
-function ArticleBody({ content }: { content: string }) {
-  const blocks: React.ReactNode[] = [];
-  let list: string[] = [];
-  const flushList = (key: string) => {
-    if (list.length) {
-      blocks.push(
-        <ul key={key} className="my-5 space-y-2 pl-1">
-          {list.map((item, i) => (
-            <li key={i} className="flex gap-3">
-              <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#014751]" />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>,
-      );
-      list = [];
-    }
-  };
-  (content || "").split("\n").forEach((rawLine, i) => {
-    const line = rawLine.trim();
-    if (/^[-*•]\s+/.test(line)) {
-      list.push(line.replace(/^[-*•]\s+/, ""));
-      return;
-    }
-    flushList(`l${i}`);
-    if (!line) return;
-    if (line.startsWith("### ")) {
-      blocks.push(<h3 key={i} className="mt-10 mb-3 text-xl sm:text-2xl font-bold text-gray-900">{line.slice(4)}</h3>);
-    } else if (line.startsWith("## ")) {
-      blocks.push(<h2 key={i} className="mt-12 mb-4 text-2xl sm:text-3xl font-bold text-gray-900">{line.slice(3)}</h2>);
-    } else {
-      blocks.push(<p key={i} className="my-5">{line}</p>);
-    }
-  });
-  flushList("end");
-  return <div className="text-[17px] sm:text-lg leading-8 text-gray-700">{blocks}</div>;
-}
 
 function ShareLinks({ url, title }: { url: string; title: string }) {
   const [copied, setCopied] = useState(false);
