@@ -11,7 +11,7 @@ const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.API_URL || 'http:/
 
 export default function VerifyEmailSuccess() {
   const router = useRouter();
-  const [result, setResult] = useState<{ error?: boolean; message?: string; redirectType?: string } | null>(null);
+  const [result, setResult] = useState<{ error?: boolean | string; message?: string | string[]; redirectType?: string; alreadyVerified?: boolean; statusCode?: number } | null>(null);
   const [loading, setLoading] = useState(true);
   const [isRedirecting, setIsRedirecting] = useState(false);
   const [userType, setUserType] = useState<string | null>(null);
@@ -63,22 +63,34 @@ export default function VerifyEmailSuccess() {
       }
 
       fetch(`${apiUrl}${endpoint}`, fetchOptions)
-        .then(res => res.json())
-        .then(data => {
-          setResult(data);
+        .then(async res => {
+          const data = await res.json().catch(() => ({}));
+          const outcome = res.ok ? data : { ...data, error: true };
+          setResult(outcome);
+          try { sessionStorage.setItem('sd_verify_result', JSON.stringify(outcome)); } catch {}
           setLoading(false);
         })
-        .catch(err => {
-          setResult({ error: true, message: "Verification failed." });
+        .catch(() => {
+          setResult({ error: true, message: "network" });
           setLoading(false);
         });
     } else if (!result) {
-      if (!loading) setLoading(false);
+      // Reload after the URL was cleared: show the outcome from this visit.
+      try {
+        const saved = sessionStorage.getItem('sd_verify_result');
+        if (saved) setResult(JSON.parse(saved));
+      } catch {}
+      if (loading) setLoading(false);
     }
   }, [router.isReady, router, result, loading]);
 
+  const failed = !!result?.error;
+  const already = !!result?.alreadyVerified;
+  const noLink = !loading && !result;
+
   useEffect(() => {
-    // Confetti effect on load
+    if (loading || failed || noLink) return;
+    // Confetti effect once verified
     const confetti = () => {
       // Updated colors to include the theme primary color #014751
       const colors = ["#014751", "#FFEDB1", "#ffdb82", "#4CAF50", "#ffffff"];
@@ -124,7 +136,7 @@ export default function VerifyEmailSuccess() {
     };
 
     confetti();
-  }, []);
+  }, [loading, failed, noLink]);
 
   const handleLoginClick = () => {
     setIsRedirecting(true);
@@ -154,6 +166,42 @@ export default function VerifyEmailSuccess() {
             transition={{ duration: 0.5 }}
             className="bg-white border border-gray-100 shadow-sm rounded-2xl p-8 text-center relative overflow-hidden"
           >
+            {loading ? (
+              <div className="py-10" role="status" aria-live="polite">
+                <div className="w-10 h-10 mx-auto mb-5 border-4 border-[#014751]/20 border-t-[#014751] rounded-full animate-spin" />
+                <p className="text-gray-600">Verifying your email…</p>
+              </div>
+            ) : failed || noLink ? (
+              <div className="py-2" role="alert">
+                <div className="w-20 h-20 bg-amber-50 rounded-full mx-auto mb-6 flex items-center justify-center">
+                  <svg className="w-11 h-11 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                  </svg>
+                </div>
+                <h1 className="text-2xl font-bold text-gray-900 mb-4">
+                  {noLink ? "Open the link from your email" : result?.message === "network" ? "We couldn't reach SabiDub" : "This link has expired"}
+                </h1>
+                <p className="text-gray-600 mb-8">
+                  {noLink
+                    ? "To verify your account, open the verification link we sent to your email."
+                    : result?.message === "network"
+                      ? "Check your internet connection, then open the link from your email again."
+                      : "Verification links work for a limited time. Sign in to SabiDub and we'll send you a new verification email. If you already verified your account, just sign in."}
+                </p>
+                <div className="space-y-4">
+                  <a
+                    href={userType === 'staff' ? "https://portal.sabidub.com/auth/staff/signin" : userType === 'school' ? "https://portal.sabidub.com/auth/school/signin" : "https://student.portal.sabidub.com/signin"}
+                    className="block w-full bg-[#014751] text-white py-3 rounded-lg hover:bg-[#013b43] transition-all font-medium"
+                  >
+                    Sign in
+                  </a>
+                  <Link href="/contact" className="block w-full bg-white border border-gray-200 text-[#014751] py-3 rounded-lg hover:bg-gray-50 transition-all font-medium">
+                    Contact Support
+                  </Link>
+                </div>
+              </div>
+            ) : (
+            <>
             {/* Success Icon */}
             <motion.div
               initial={{ scale: 0 }}
@@ -185,7 +233,7 @@ export default function VerifyEmailSuccess() {
               transition={{ delay: 0.3 }}
               className="text-2xl font-bold text-gray-900 mb-4"
             >
-              Email Verified Successfully!
+              {already ? "Your email is already verified" : "Email Verified Successfully!"}
             </motion.h1>
 
             <motion.p
@@ -250,6 +298,8 @@ export default function VerifyEmailSuccess() {
                 <div className="absolute inset-0 bg-gray-50 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"></div>
               </Link>
             </motion.div>
+            </>
+            )}
 
             {/* Decorative Elements - Updated to use #014751 theme */}
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#014751] via-[#026e7d] to-[#014751]"></div>
