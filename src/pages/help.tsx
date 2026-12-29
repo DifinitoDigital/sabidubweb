@@ -1,4 +1,3 @@
-import Head from "next/head";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -17,6 +16,7 @@ import {
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import { motion, AnimatePresence } from "framer-motion";
+import Seo from "../components/Seo";
 
 const categories = [
   {
@@ -88,10 +88,7 @@ export default function Help() {
 
   return (
     <>
-      <Head>
-        <title>Help Center | SabiDub - Educational Excellence in Nigeria</title>
-        <meta name="description" content="Get professional support and explore our resources to maximize your SabiDub experience." />
-      </Head>
+      <Seo title={"SabiDub Help Center | Answers about the app and your account"} description={"Get help with SabiDub: answers to common questions about your account, the app and payments, and ways to reach our support team."} />
 
       <main className="min-h-screen bg-white relative">
         <Navbar />

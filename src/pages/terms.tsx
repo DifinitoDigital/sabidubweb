@@ -1,4 +1,3 @@
-import Head from "next/head";
 import { useState } from "react";
 import {
   FaGavel,
@@ -22,6 +21,7 @@ import {
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import { motion } from "framer-motion";
+import Seo from "../components/Seo";
 
 const stagerContainer = {
   hidden: { opacity: 0 },
@@ -172,10 +172,7 @@ const sections = [
 export default function Terms() {
   return (
     <>
-      <Head>
-        <title>Terms & Conditions | SabiDub - Comprehensive Legal Framework</title>
-        <meta name="description" content="View the full Terms of Service for SabiDub. Detailed information on user eligibility, subscriptions, intellectual property, and legal disclaimers." />
-      </Head>
+      <Seo title={"Terms and Conditions | SabiDub"} description={"Read the SabiDub Terms of Service: who can use SabiDub, subscriptions and payments, intellectual property and legal terms."} />
 
       <main className="min-h-screen bg-[#F8FAFB] relative">
         <Navbar />

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useState } from "react";
-import { FaFacebook, FaTwitter, FaInstagram, FaLinkedin } from "react-icons/fa";
+import { FaInstagram, FaLinkedin } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 
@@ -114,30 +115,33 @@ const Footer = ({ showAppDownload = true }: FooterProps) => {
               resources and personalized learning experiences.
             </p>
             <div className="flex space-x-6">
-              <Link
-                href="https://facebook.com"
+              <a
+                href="https://x.com/isabidub"
+                target="_blank"
+                rel="noopener noreferrer me"
+                aria-label="SabiDub on X"
                 className="hover:text-yellow-600 transition-colors"
               >
-                <FaFacebook size={24} />
-              </Link>
-              <Link
-                href="https://twitter.com"
-                className="hover:text-yellow-600 transition-colors"
-              >
-                <FaTwitter size={24} />
-              </Link>
-              <Link
-                href="https://instagram.com"
+                <FaXTwitter size={24} />
+              </a>
+              <a
+                href="https://www.instagram.com/isabidub/"
+                target="_blank"
+                rel="noopener noreferrer me"
+                aria-label="SabiDub on Instagram"
                 className="hover:text-yellow-600 transition-colors"
               >
                 <FaInstagram size={24} />
-              </Link>
-              <Link
-                href="https://linkedin.com"
+              </a>
+              <a
+                href="https://www.linkedin.com/company/sabi-dub/"
+                target="_blank"
+                rel="noopener noreferrer me"
+                aria-label="SabiDub on LinkedIn"
                 className="hover:text-yellow-600 transition-colors"
               >
                 <FaLinkedin size={24} />
-              </Link>
+              </a>
             </div>
           </div>
 

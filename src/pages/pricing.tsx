@@ -1,5 +1,4 @@
 
-import Head from "next/head";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/router";
 import Footer from "../components/Footer";
@@ -7,6 +6,7 @@ import { motion } from "framer-motion";
 import axios from "axios";
 import { FaBolt as LuZap, FaCheck as LuCheck, FaMagnifyingGlass as LuSearch } from "react-icons/fa6";
 import Navbar from "../components/Navbar";
+import Seo from "../components/Seo";
 
 type SchoolType = "school" | "admission" | "secondary" | "tertiary" | "nysc";
 
@@ -237,15 +237,7 @@ export default function Pricing() {
 
   return (
     <>
-      <Head>
-        <title>Pricing - SabiDub | Educational Excellence in Nigeria</title>
-        <meta
-          name="description"
-          content="Choose the perfect plan for your educational journey with SabiDub. Flexible pricing options for students at all levels."
-        />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/favicon.ico" />
-      </Head>
+      <Seo title={"SabiDub Pricing | Free and Premium plans for students"} description={"Start free on SabiDub and upgrade when you need more practice, more subjects or more tools for WAEC, JAMB, NECO and university."} />
 
       <motion.main
         initial="initial"

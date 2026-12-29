@@ -1,4 +1,3 @@
-import Head from "next/head";
 import { useState } from "react";
 import {
   FaShieldAlt,
@@ -22,6 +21,7 @@ import {
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import { motion } from "framer-motion";
+import Seo from "../components/Seo";
 
 const stagerContainer = {
   hidden: { opacity: 0 },
@@ -162,10 +162,7 @@ const sections = [
 export default function Privacy() {
   return (
     <>
-      <Head>
-        <title>Privacy Policy | SabiDub - Digital Data Security</title>
-        <meta name="description" content="Read SabiDub's comprehensive Privacy Policy. Learn how we secure student data, handle educational analytics, and protect your digital rights." />
-      </Head>
+      <Seo title={"Privacy Policy | SabiDub"} description={"Read SabiDub's Privacy Policy: how we collect, use and protect students' and schools' data, and the choices you have."} />
 
       <main className="min-h-screen bg-[#F8FAFB] relative">
         <Navbar />

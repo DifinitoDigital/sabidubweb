@@ -1,9 +1,9 @@
-import Head from "next/head";
 import Link from "next/link";
 import Footer from "../components/Footer";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
 import { useState } from "react";
+import Seo from "../components/Seo";
 
 const services = [
     {
@@ -174,14 +174,7 @@ export default function Services() {
 
     return (
         <>
-            <Head>
-                <title>Services | SabiDub — Tools Built for Nigerian Students</title>
-                <meta
-                    name="description"
-                    content="Explore SabiDub's suite of educational services — from admission checking and e-learning to school management and the ambassador program."
-                />
-                <meta name="viewport" content="width=device-width, initial-scale=1" />
-            </Head>
+            <Seo title={"SabiDub Services | Exam prep, admission and school tools"} description={"Explore what SabiDub offers: WAEC, JAMB and NECO practice, the admission checker, school management, the NYSC yearbook and the ambassador programme."} />
 
             <motion.main
                 initial={{ opacity: 0 }}

@@ -1,8 +1,8 @@
-import Head from "next/head";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import Seo from "../components/Seo";
 
 type StudentTab = "top50" | "tertiary" | "secondary";
 type SchoolTab = "universities" | "secondary";
@@ -164,11 +164,7 @@ export default function Leaderboard() {
 
   return (
     <>
-      <Head>
-        <title>Leaderboard | SabiDub — Top Nigerian Students & Schools</title>
-        <meta name="description" content="See the top-performing Nigerian students and schools, ranked by SabiDub quiz points and competition results." />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-      </Head>
+      <Seo title={"Leaderboard | Top Nigerian students and schools | SabiDub"} description={"See the top-performing Nigerian students and schools, ranked by SabiDub quiz points and competition results."} />
 
       <main className="min-h-screen bg-[#FAFAF7]">
         <Navbar />

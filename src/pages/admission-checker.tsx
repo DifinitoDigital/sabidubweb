@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import Head from 'next/head';
 import { useRouter } from 'next/router';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
@@ -7,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { Manrope } from 'next/font/google';
+import Seo from "../components/Seo";
 import {
     FaCheck as LuCheck,
     FaXmark as LuX,
@@ -1212,10 +1212,7 @@ export default function AdmissionChecker() {
 
     return (
         <div className={`min-h-screen bg-[#FDFDFD] text-gray-900 selection:bg-[#014751]/10 ${manrope.className}`}>
-            <Head>
-                <title>Admission checker | See where you can get in | SabiDub</title>
-                <meta name="description" content="Enter your JAMB score and O'Level results to see your chances of admission into Nigerian universities." />
-            </Head>
+            <Seo title={"Admission Checker | See where your JAMB score gets you | SabiDub"} description={"Enter your JAMB score and O'Level results to see your admission chances for courses at Nigerian universities, with the cut-off mark for each option."} />
 
             <Navbar />
             {/* Header */}

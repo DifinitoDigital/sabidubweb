@@ -1,10 +1,11 @@
-import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import { motion, AnimatePresence } from "framer-motion";
+import Seo, { SITE_URL } from "../components/Seo";
+
 import {
   ArrowRight,
   BookOpenCheck,
@@ -23,6 +24,53 @@ import {
   Vote,
   X,
 } from "lucide-react";
+
+// Who SabiDub is, for search engines: lets Google show the SabiDub name, logo
+// and official profiles when someone searches for SabiDub.
+const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.difinito.digital.sabidub.i";
+const HOME_JSON_LD = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
+    name: "SabiDub",
+    alternateName: ["Sabi Dub", "Sabidub"],
+    url: SITE_URL,
+    logo: { "@type": "ImageObject", url: `${SITE_URL}/images/favicon-black.png`, width: 371, height: 545 },
+    description:
+      "SabiDub is a learning app for Nigerian students: WAEC, NECO and JAMB practice, an admission checker, study circles, school management and the NYSC yearbook.",
+    email: "isabidub@gmail.com",
+    areaServed: { "@type": "Country", name: "Nigeria" },
+    sameAs: [
+      "https://www.instagram.com/isabidub/",
+      "https://x.com/isabidub",
+      "https://www.linkedin.com/company/sabi-dub/",
+      PLAY_STORE_URL,
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
+    name: "SabiDub",
+    alternateName: "Sabi Dub",
+    url: SITE_URL,
+    inLanguage: "en-NG",
+    publisher: { "@id": `${SITE_URL}/#organization` },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    name: "SabiDub",
+    operatingSystem: "ANDROID",
+    applicationCategory: "EducationalApplication",
+    url: PLAY_STORE_URL,
+    installUrl: PLAY_STORE_URL,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "NGN" },
+    publisher: { "@id": `${SITE_URL}/#organization` },
+  },
+];
+
 
 interface Author {
   id: string;
@@ -228,15 +276,11 @@ export default function Home() {
 
   return (
     <>
-      <Head>
-        <title>SabiDub | Study smarter for WAEC, JAMB and university</title>
-        <meta
-          name="description"
-          content="SabiDub helps Nigerian students prepare for WAEC, NECO and JAMB, check admission chances, and stay organised at university and NYSC. Schools manage records, results and elections in one place."
-        />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/favicon.ico" />
-      </Head>
+      <Seo
+        title={"SabiDub | Study smarter for WAEC, JAMB, NECO and university"}
+        description={"SabiDub helps Nigerian students prepare for WAEC, NECO and JAMB, check admission chances and stay organised at university and NYSC. Start free."}
+        jsonLd={HOME_JSON_LD}
+      />
 
       <main className="min-h-screen bg-white text-gray-900">
         <Navbar />

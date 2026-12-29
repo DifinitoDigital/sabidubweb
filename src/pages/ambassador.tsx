@@ -1,4 +1,3 @@
-import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -14,6 +13,7 @@ import {
 } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import Seo from "../components/Seo";
 
 const PORTAL = "https://portal.sabidub.com";
 const APPLY = `${PORTAL}/ambassador/join`;
@@ -76,13 +76,7 @@ const STEPS = [
 export default function AmbassadorInfo() {
   return (
     <>
-      <Head>
-        <title>SabiDub Ambassador Programme | Lead on your campus</title>
-        <meta
-          name="description"
-          content="Become a SabiDub Campus Ambassador. Lead outreach on your campus, support students and earn as you grow."
-        />
-      </Head>
+      <Seo title={"SabiDub Ambassador Programme | Lead on your campus"} description={"Become a SabiDub Campus Ambassador. Lead outreach on your campus, support students and earn as you grow."} />
       <main className="min-h-screen bg-[#FAFAF7] text-gray-900 selection:bg-[#014751] selection:text-white">
         <Navbar />
 

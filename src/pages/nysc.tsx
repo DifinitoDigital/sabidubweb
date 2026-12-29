@@ -1,10 +1,10 @@
 /* eslint-disable @next/next/no-img-element */
-import Head from "next/head";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/router";
 import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import Seo from "../components/Seo";
 import {
   FaSearch, FaUsers, FaStar, FaCheckCircle
 } from "react-icons/fa";
@@ -216,13 +216,7 @@ export default function NyscHub() {
 
   return (
     <>
-      <Head>
-        <title>NYSC Yearbook | Served and serving corps members | SabiDub</title>
-        <meta
-          name="description"
-          content="Browse the yearbook of served and serving NYSC corps members. Create your free digital yearbook card and connect with corpers across Nigeria."
-        />
-      </Head>
+      <Seo title={"NYSC Yearbook | Served and serving corps members | SabiDub"} description={"Browse the yearbook of served and serving NYSC corps members. Create your free digital yearbook card and connect with corpers across Nigeria."} />
 
       <Navbar />
 

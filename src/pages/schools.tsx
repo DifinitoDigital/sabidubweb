@@ -1,4 +1,3 @@
-import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -15,6 +14,7 @@ import {
 } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import Seo from "../components/Seo";
 
 const PORTAL = "https://portal.sabidub.com";
 const SIGN_UP = `${PORTAL}/auth/school/signup`;
@@ -77,13 +77,7 @@ const STEPS = [
 export default function SchoolsInfo() {
   return (
     <>
-      <Head>
-        <title>SabiDub for Schools | Student, staff and exam management</title>
-        <meta
-          name="description"
-          content="Manage students, staff, exams and reports in one place. SabiDub gives Nigerian schools clear analytics and printable report sheets."
-        />
-      </Head>
+      <Seo title={"SabiDub for Schools | Student, staff and exam management"} description={"Manage students, staff, exams and reports in one place. SabiDub gives Nigerian schools clear analytics and printable report sheets."} />
       <main className="min-h-screen bg-[#FAFAF7] text-gray-900 selection:bg-[#014751] selection:text-white">
         <Navbar />
 

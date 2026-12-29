@@ -1,4 +1,3 @@
-import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -6,6 +5,7 @@ import Footer from "../components/Footer";
 import Navbar from "../components/Navbar"; // Added Import
 import { FaMapMarkerAlt, FaPhone, FaEnvelope, FaClock, FaLinkedin, FaTwitter, FaStar, FaFacebook, FaInstagram } from "react-icons/fa";
 import { motion } from "framer-motion";
+import Seo from "../components/Seo";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -54,15 +54,7 @@ export default function Contact() {
 
   return (
     <>
-      <Head>
-        <title>Contact Us - SabiDub | We&apos;re Here to Support Your Journey</title>
-        <meta
-          name="description"
-          content="Get in touch with the SabiDub team. Whether you&apos;re a student seeking guidance or a school looking to innovate, we&apos;re ready to help you succeed."
-        />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/favicon.ico" />
-      </Head>
+      <Seo title={"Contact SabiDub | Support for students and schools"} description={"Get in touch with the SabiDub team. Students, parents and schools across Nigeria can reach us about the app, admissions or partnerships."} />
 
       <motion.main
         initial="initial"

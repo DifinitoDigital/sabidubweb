@@ -247,7 +247,7 @@ export default function BlogPostView({ post, related }: BlogPostViewProps) {
 
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" key="twitter-card" />
-        <meta name="twitter:site" content="@SabiDub" key="twitter-site" />
+        <meta name="twitter:site" content="@isabidub" key="twitter-site" />
         <meta name="twitter:url" content={pageUrl} key="twitter-url" />
         <meta name="twitter:title" content={post.title} key="twitter-title" />
         <meta name="twitter:description" content={description} key="twitter-desc" />
