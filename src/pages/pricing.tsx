@@ -1,12 +1,13 @@
 
 import { useState, useEffect, useCallback } from "react";
+import type { GetServerSideProps } from "next";
 import { useRouter } from "next/router";
 import Footer from "../components/Footer";
 import { motion } from "framer-motion";
 import axios from "axios";
 import { FaBolt as LuZap, FaCheck as LuCheck, FaMagnifyingGlass as LuSearch } from "react-icons/fa6";
 import Navbar from "../components/Navbar";
-import Seo from "../components/Seo";
+import Seo, { SITE_URL } from "../components/Seo";
 
 type SchoolType = "school" | "admission" | "secondary" | "tertiary" | "nysc";
 
@@ -42,6 +43,57 @@ interface SubscriptionPlan {
   billingPeriod: number;
 }
 
+// Turn the API's plan list into the shape this page uses.
+// eslint-disable-next-line
+const mapPlans = (data: any): SubscriptionPlan[] =>
+  // eslint-disable-next-line
+  (Array.isArray(data) ? data : []).map((plan: any) => ({
+    id: plan.id ?? "",
+    name: plan.name ?? "",
+    description: plan.description ?? "",
+    price: Number(plan.price) || 0,
+    currency: plan.currency ?? "NGN",
+    billingCycle: plan.billingCycle ?? "",
+    duration: plan.duration ?? null,
+    isActive: plan.isActive !== false,
+    createdAt: plan.createdAt ?? "",
+    updatedAt: plan.updatedAt ?? "",
+    planType: plan.planType ?? "",
+    usageLimit: plan.usageLimit ?? null,
+    hasUnlimitedAccess: !!plan.hasUnlimitedAccess,
+    isPopular: !!plan.isPopular,
+    isRecommended: !!plan.isRecommended,
+    billingPeriod: plan.billingPeriod ?? null,
+    features: Array.isArray(plan.features)
+      ? plan.features
+      // eslint-disable-next-line
+      : Array.isArray(plan.subscriptionFeatures) ? plan.subscriptionFeatures.map((f: any) => ({ id: f.id ?? "", name: f.name ?? "", description: f.description ?? null })) : [],
+  }));
+
+// Plan groups in the order the page shows them, for the search snippet,
+// the "at a glance" list and Google's structured data.
+const GROUPS: { label: string; types: string[] }[] = [
+  { label: "Secondary school", types: ["SECONDARY"] },
+  { label: "University and polytechnic", types: ["TERTIARY"] },
+  { label: "NYSC", types: ["NYSC"] },
+  { label: "Schools", types: ["SCHOOL", "MANAGEMENT"] },
+  { label: "Admission Checker", types: ["ADMISSION_CHECKER"] },
+];
+
+const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
+const per = (p: SubscriptionPlan) => (p.billingCycle === "YEARLY" ? "year" : p.planType === "ADMISSION_CHECKER" ? "" : "month");
+
+/** Cheapest paid plan in each group, preferring monthly prices. */
+function cheapestByGroup(plans: SubscriptionPlan[]) {
+  return GROUPS.map((g) => {
+    const inGroup = plans.filter((p) => g.types.includes(p.planType) && p.price > 0);
+    const monthly = inGroup.filter((p) => p.billingCycle !== "YEARLY");
+    const pool = monthly.length ? monthly : inGroup;
+    const cheapest = [...pool].sort((a, b) => a.price - b.price)[0];
+    return cheapest ? { label: g.label, plan: cheapest, count: inGroup.length } : null;
+  }).filter(Boolean) as { label: string; plan: SubscriptionPlan; count: number }[];
+}
+
 // Animation variants
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
@@ -63,12 +115,12 @@ const staggerChildren = {
   },
 };
 
-export default function Pricing() {
+export default function Pricing({ initialPlans = [] }: { initialPlans?: SubscriptionPlan[] }) {
 
   const [isYearly, setIsYearly] = useState(false);
   const [schoolType, setSchoolType] = useState<SchoolType>("secondary");
-  const [subscriptionPlans, setSubscriptionPlans] = useState<SubscriptionPlan[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [subscriptionPlans, setSubscriptionPlans] = useState<SubscriptionPlan[]>(initialPlans);
+  const [loading, setLoading] = useState(initialPlans.length === 0);
   const [error, setError] = useState("");
   const router = useRouter();
   const [selectedPlan1, setSelectedPlan1] = useState<string>('');
@@ -102,36 +154,24 @@ export default function Pricing() {
     // Fetch subscription plans from API without filtering by planType
     const fetchSubscriptionPlans = async () => {
       try {
-        setLoading(true);
-        // Remove the planType parameter to fetch all plans
+        // Plans usually arrive with the page; this refreshes them quietly.
+        if (initialPlans.length === 0) setLoading(true);
         const baseUrl = process.env.NEXT_PUBLIC_API_URL || process.env.API_URL || '';
         const response = await axios.get(`${baseUrl}/subscription/plans`);
 
-        // Map backend features to expected format
-        // eslint-disable-next-line
-        const mappedPlans = response.data.map((plan: any) => ({
-          ...plan,
-          features: plan.features || (Array.isArray(plan.subscriptionFeatures)
-            // eslint-disable-next-line
-            ? plan.subscriptionFeatures.map((f: any) => ({
-              id: f.id,
-              name: f.name,
-              description: f.description
-            }))
-            : [])
-        }));
-
-        setSubscriptionPlans(mappedPlans);
+        const mappedPlans = mapPlans(response.data);
+        if (mappedPlans.length > 0 || initialPlans.length === 0) setSubscriptionPlans(mappedPlans);
         setError("");
       } catch (err) {
         console.error("Error fetching subscription plans:", err);
-        setError("Failed to load subscription plans");
+        if (initialPlans.length === 0) setError("Failed to load subscription plans");
       } finally {
         setLoading(false);
       }
     };
 
     fetchSubscriptionPlans();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // No need to re-fetch when school type changes since we're filtering client-side
 
 
@@ -235,9 +275,36 @@ export default function Pricing() {
     }
   }, [selectedPlan1, selectedPlan2, compareSpecificPlans]);
 
+  // What Google shows: real starting prices from the plans in the backend.
+  const glance = cheapestByGroup(subscriptionPlans);
+  const SHORT: Record<string, string> = { "Secondary school": "Secondary", "University and polytechnic": "University" };
+  const priceList = glance.map((g) => `${SHORT[g.label] ?? g.label} from ${naira(g.plan.price)}${per(g.plan) ? "/" + per(g.plan) : ""}`).join(", ") + ".";
+  const seoDescription = !glance.length
+    ? "Start free on SabiDub and upgrade when you need more practice, more subjects or more tools for WAEC, JAMB, NECO and university."
+    : (priceList + " Save with yearly billing.").length <= 158 ? priceList + " Save with yearly billing." : priceList;
+  const pricingJsonLd = glance.length ? {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: "SabiDub Pricing",
+    url: `${SITE_URL}/pricing`,
+    mainEntity: {
+      "@type": "OfferCatalog",
+      name: "SabiDub plans",
+      itemListElement: subscriptionPlans.filter((p) => p.price > 0).map((p) => ({
+        "@type": "Offer",
+        name: `${GROUPS.find((g) => g.types.includes(p.planType))?.label ?? "SabiDub"} ${p.name}${p.billingCycle === "YEARLY" ? " (yearly)" : p.billingCycle === "MONTHLY" && p.planType !== "ADMISSION_CHECKER" ? " (monthly)" : ""}`,
+        description: p.description,
+        price: p.price,
+        priceCurrency: p.currency || "NGN",
+        url: `${SITE_URL}/pricing`,
+        seller: { "@type": "Organization", name: "SabiDub" },
+      })),
+    },
+  } : undefined;
+
   return (
     <>
-      <Seo title={"SabiDub Pricing | Free and Premium plans for students"} description={"Start free on SabiDub and upgrade when you need more practice, more subjects or more tools for WAEC, JAMB, NECO and university."} />
+      <Seo title={"SabiDub Pricing: Plans for Students, NYSC and Schools"} description={seoDescription} jsonLd={pricingJsonLd} />
 
       <motion.main
         initial="initial"
@@ -380,6 +447,23 @@ export default function Pricing() {
                     </div>
                   );
                 })}
+              </div>
+            )}
+
+            {glance.length > 0 && (
+              <div className="mx-auto mt-14 max-w-4xl">
+                <h2 className="text-center text-xl font-bold text-gray-900">All plans at a glance</h2>
+                <ul className="mt-5 divide-y divide-gray-100 rounded-2xl ring-1 ring-gray-200">
+                  {glance.map((g) => (
+                    <li key={g.label} className="flex items-center justify-between gap-4 px-5 py-4 text-sm">
+                      <span className="font-semibold text-gray-900">{g.label}</span>
+                      <span className="text-gray-600">
+                        from <span className="font-semibold text-[#014751]">{naira(g.plan.price)}</span>{per(g.plan) ? ` / ${per(g.plan)}` : ""}
+                        <span className="text-gray-400"> · {g.count} {g.count === 1 ? "plan" : "plans"}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
 
@@ -663,3 +747,18 @@ export default function Pricing() {
     </>
   );
 }
+
+// Load plans with the page, so search engines and slow phones see real prices
+// straight away instead of an empty "no plans" box.
+export const getServerSideProps: GetServerSideProps = async ({ res }) => {
+  const base = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+  res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=86400");
+  let initialPlans: SubscriptionPlan[] = [];
+  try {
+    const r = await fetch(`${base}/subscription/plans`, { signal: AbortSignal.timeout(5000) });
+    if (r.ok) initialPlans = mapPlans(await r.json());
+  } catch {
+    /* API slow or down: the page loads plans in the browser instead */
+  }
+  return { props: { initialPlans } };
+};
