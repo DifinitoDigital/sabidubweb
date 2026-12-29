@@ -30,7 +30,7 @@ async function blogPosts(): Promise<{ slug: string; lastmod?: string }[]> {
   const out: { slug: string; lastmod?: string }[] = [];
   try {
     for (let page = 1; page <= 20; page++) {
-      const r = await fetch(`${base}/blog/posts?page=${page}&limit=100`);
+      const r = await fetch(`${base}/blog/posts?page=${page}&limit=100`, { signal: AbortSignal.timeout(4000) });
       if (!r.ok) break;
       const d = await r.json();
       for (const p of d.posts || []) {
