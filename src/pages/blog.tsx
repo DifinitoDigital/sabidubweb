@@ -1,7 +1,8 @@
 import Head from "next/head";
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { GetServerSideProps } from "next";
 import { ArrowRight, ChevronLeft, ChevronRight, Clock, Search, X } from "lucide-react";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
@@ -104,24 +105,79 @@ function CardSkeleton() {
   );
 }
 
-export default function BlogPage() {
-  const [categories, setCategories] = useState<{ name: string; count: number }[]>([]);
+type Category = { name: string; count: number };
+
+interface BlogPageProps {
+  initialData: BlogResponse | null;
+  initialCategories: Category[];
+}
+
+// Render the first page on the server so search engines (and slow phones) get
+// the story links in the HTML, not an empty page that fills in later.
+export const getServerSideProps: GetServerSideProps<BlogPageProps> = async ({ res }) => {
+  const base = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
+  const get = async (url: string) => {
+    try {
+      const r = await fetch(url);
+      return r.ok ? await r.json() : null;
+    } catch {
+      return null;
+    }
+  };
+  const [d, c] = await Promise.all([
+    get(`${base}/blog/posts?page=1&limit=${PAGE_SIZE}`),
+    get(`${base}/blog/categories`),
+  ]);
+  // Only what the cards show: no article bodies, no author emails.
+  const slim = (p: any): BlogPost => ({
+    id: p.id ?? "",
+    title: p.title ?? "",
+    slug: p.slug ?? "",
+    excerpt: p.excerpt ?? "",
+    image: p.image ?? "",
+    category: p.category ?? "",
+    tags: p.tags ?? [],
+    readingTime: p.readingTime ?? "",
+    isFeatured: !!p.isFeatured,
+    publishedAt: p.publishedAt ?? null,
+    createdAt: p.createdAt ?? null,
+    author: p.author ? { id: p.author.id ?? "", name: p.author.name ?? "SabiDub Team", profilePicture: p.author.profilePicture ?? "" } : undefined,
+  } as BlogPost);
+  const initialData: BlogResponse | null =
+    d && Array.isArray(d.posts)
+      ? { posts: d.posts.map(slim), total: d.total ?? 0, page: d.page ?? 1, limit: d.limit ?? PAGE_SIZE, totalPages: d.totalPages ?? 1 }
+      : null;
+  const initialCategories: Category[] = Array.isArray(c) ? c.filter((x: any) => x?.name) : [];
+  return { props: { initialData, initialCategories } };
+};
+
+const SITE_URL = "https://www.sabidub.com";
+const BLOG_TITLE = "SabiDub Blog: JAMB, WAEC, NECO and Admission Tips for Nigerian Students";
+const BLOG_DESC =
+  "News, exam tips, admission guides and stories from SabiDub, the learning app helping Nigerian students prepare for JAMB, WAEC, NECO and university life.";
+
+export default function BlogPage({ initialData, initialCategories }: BlogPageProps) {
+  const [categories, setCategories] = useState<Category[]>(initialCategories);
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [data, setData] = useState<BlogResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<BlogResponse | null>(initialData);
+  const [loading, setLoading] = useState(!initialData);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  // The server already loaded page 1 of "All": skip fetching it again on first open.
+  const skipFirst = useRef(!!initialData);
 
   // Real categories with published posts
   useEffect(() => {
+    if (initialCategories.length) return;
     fetch(`${API}/blog/categories`)
       .then((r) => (r.ok ? r.json() : []))
       .then((c) => setCategories(Array.isArray(c) ? c.filter((x) => x?.name) : []))
       .catch(() => setCategories([]));
-  }, []);
+  }, [initialCategories.length]);
 
   // Debounce the search box
   useEffect(() => {
@@ -133,6 +189,10 @@ export default function BlogPage() {
   }, [query]);
 
   useEffect(() => {
+    if (skipFirst.current) {
+      skipFirst.current = false;
+      return;
+    }
     let cancelled = false;
     setLoading(true);
     const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
@@ -187,8 +247,37 @@ export default function BlogPage() {
   return (
     <>
       <Head>
-        <title>Blog | SabiDub</title>
-        <meta name="description" content="News, study tips and stories from SabiDub, the learning app for Nigerian students." />
+        <title key="title">{BLOG_TITLE}</title>
+        <meta name="description" content={BLOG_DESC} key="description" />
+        <link rel="canonical" href={`${SITE_URL}/blog`} key="canonical" />
+        <meta property="og:type" content="website" key="og-type" />
+        <meta property="og:url" content={`${SITE_URL}/blog`} key="og-url" />
+        <meta property="og:title" content={BLOG_TITLE} key="og-title" />
+        <meta property="og:description" content={BLOG_DESC} key="og-desc" />
+        <meta name="twitter:title" content={BLOG_TITLE} key="twitter-title" />
+        <meta name="twitter:description" content={BLOG_DESC} key="twitter-desc" />
+        <script
+          type="application/ld+json"
+          key="ld-json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Blog",
+              name: "SabiDub Blog",
+              url: `${SITE_URL}/blog`,
+              description: BLOG_DESC,
+              inLanguage: "en-NG",
+              publisher: { "@type": "Organization", name: "SabiDub", url: SITE_URL, logo: `${SITE_URL}/images/black.png` },
+              blogPost: (initialData?.posts ?? []).map((p) => ({
+                "@type": "BlogPosting",
+                headline: p.title,
+                url: `${SITE_URL}/blog/${p.slug}`,
+                datePublished: p.publishedAt || p.createdAt || undefined,
+                image: p.image ? (p.image.startsWith("http") ? p.image : `${SITE_URL}${p.image}`) : undefined,
+              })),
+            }).replace(/</g, "\\u003c"),
+          }}
+        />
       </Head>
       <main className="min-h-screen bg-white text-gray-900">
         <Navbar />

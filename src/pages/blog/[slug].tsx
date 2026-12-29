@@ -163,6 +163,44 @@ export default function BlogPostView({ post, related }: BlogPostViewProps) {
   const pageUrl = `${SITE_URL}/blog/${post.slug}`;
   const authorName = post.author?.name || "SabiDub Team";
   const date = formatDate(post.publishedAt || post.createdAt);
+  const published = post.publishedAt || post.createdAt;
+  const modified = post.updatedAt || published;
+  // Google shows about 155 characters of the description: cut at a word, not mid-word.
+  const rawDesc = (post.excerpt || post.title).replace(/\s+/g, " ").trim();
+  const description = rawDesc.length > 158 ? `${rawDesc.slice(0, 155).replace(/\s+\S*$/, "")}…` : rawDesc;
+  const tags = (post.tags || []).filter(Boolean);
+  // Structured data so Google can show the post as an article (headline, image, date, author).
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
+      headline: post.title.slice(0, 110),
+      description,
+      image: [imageUrl],
+      datePublished: published,
+      dateModified: modified,
+      author: { "@type": "Person", name: authorName },
+      publisher: {
+        "@type": "Organization",
+        name: "SabiDub",
+        url: SITE_URL,
+        logo: { "@type": "ImageObject", url: `${SITE_URL}/images/black.png` },
+      },
+      articleSection: post.category || undefined,
+      keywords: tags.length ? tags.join(", ") : undefined,
+      inLanguage: "en-NG",
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE_URL}/blog` },
+        { "@type": "ListItem", position: 3, name: post.title, item: pageUrl },
+      ],
+    },
+  ];
 
   // Record the read from the browser (not the server render), once per page open.
   useEffect(() => {
@@ -180,14 +218,24 @@ export default function BlogPostView({ post, related }: BlogPostViewProps) {
   return (
     <>
       <Head>
-        <title key="title">{`${post.title} - SabiDub Blog`}</title>
-        <meta name="description" content={post.excerpt || post.title} key="description" />
+        <title key="title">{`${post.title} | SabiDub Blog`}</title>
+        <meta name="description" content={description} key="description" />
+        <link rel="canonical" href={pageUrl} key="canonical" />
+        <meta name="robots" content="index, follow, max-image-preview:large" key="robots" />
+        <meta name="author" content={authorName} key="author" />
+        {tags.length > 0 && <meta name="keywords" content={tags.join(", ")} key="keywords" />}
 
         {/* Open Graph / Facebook / WhatsApp */}
         <meta property="og:type" content="article" key="og-type" />
         <meta property="og:url" content={pageUrl} key="og-url" />
         <meta property="og:title" content={post.title} key="og-title" />
-        <meta property="og:description" content={post.excerpt || post.title} key="og-desc" />
+        <meta property="og:description" content={description} key="og-desc" />
+        {published && <meta property="article:published_time" content={published} key="article-published" />}
+        {modified && <meta property="article:modified_time" content={modified} key="article-modified" />}
+        {post.category && <meta property="article:section" content={post.category} key="article-section" />}
+        {tags.slice(0, 10).map((t) => (
+          <meta property="article:tag" content={t} key={`article-tag-${t}`} />
+        ))}
         <meta property="og:image" content={imageUrl} key="og-image" />
         <meta property="og:image:secure_url" content={imageUrl} key="og-image-secure" />
         <meta property="og:image:alt" content={post.title} key="og-image-alt" />
@@ -202,8 +250,15 @@ export default function BlogPostView({ post, related }: BlogPostViewProps) {
         <meta name="twitter:site" content="@SabiDub" key="twitter-site" />
         <meta name="twitter:url" content={pageUrl} key="twitter-url" />
         <meta name="twitter:title" content={post.title} key="twitter-title" />
-        <meta name="twitter:description" content={post.excerpt || post.title} key="twitter-desc" />
+        <meta name="twitter:description" content={description} key="twitter-desc" />
         <meta name="twitter:image" content={imageUrl} key="twitter-image" />
+
+        <script
+          type="application/ld+json"
+          key="ld-json"
+          // JSON.stringify output with "<" escaped, so a title can't close the script tag.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        />
       </Head>
 
       <main className="min-h-screen bg-white text-gray-900">

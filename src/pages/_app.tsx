@@ -69,17 +69,28 @@ export default function App({ Component, pageProps }: AppProps) {
 
     cleanUrl();
   }, [router.asPath, router.isReady, router]);
+
+  const canonicalPath = (router.asPath || "/").split(/[?#]/)[0];
+  const canonicalUrl = `https://www.sabidub.com${canonicalPath === "/" ? "" : canonicalPath}`;
+  // Pre-built dynamic pages render with "[id]" in the path, and 404s have no real
+  // address: give those no canonical rather than a wrong one.
+  const hasCanonical = !canonicalPath.includes("[") && !["/404", "/_error"].includes(router.pathname);
   return (
     <>
       <Head>
         <title key="title">SabiDub | Empowering Students through Educational Innovation</title>
-        <meta name="description" content="SabiDub is a student-first educational ecosystem providing advanced admission analysis, career guidance, and streamlined school management for educational excellence." key="description" />
+        <meta name="description" content="SabiDub is a student-first educational ecosystem providing advanced admission analysis, career guidance, and streamlined school management for educational excellence." />
         <link rel="icon" href="/favicon.ico" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta property="og:title" content="SabiDub | Empowering Students through Educational Innovation" key="og-title" />
         <meta property="og:description" content="SabiDub is a student-first educational ecosystem providing advanced admission analysis, career guidance, and streamlined school management for educational excellence." key="og-desc" />
         <meta property="og:image" content="https://www.sabidub.com/images/black.png" key="og-image" />
         <meta property="og:type" content="website" key="og-type" />
+        {/* One address per page for Google: always www.sabidub.com, never a vercel.app copy */}
+        {hasCanonical && <link rel="canonical" href={canonicalUrl} key="canonical" />}
+        {hasCanonical && <meta property="og:url" content={canonicalUrl} key="og-url" />}
+        <meta property="og:site_name" content="SabiDub" key="og-site-name" />
+        <meta property="og:locale" content="en_NG" key="og-locale" />
         
         {/* Global Twitter Card Tags */}
         <meta name="twitter:card" content="summary_large_image" key="twitter-card" />
