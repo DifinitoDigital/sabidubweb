@@ -162,7 +162,7 @@ export default function Contact() {
                   <div>
                     <h3 className="text-xl font-bold text-gray-900 mb-2">Call Us</h3>
                     <p className="text-gray-500 text-sm mb-4">Mon-Fri from 8am to 6pm.</p>
-                    <a href="tel:+23480109117784" className="text-[#014751] font-bold text-lg hover:underline decoration-2 underline-offset-4">+234 801 0911 7784</a>
+                    <a href="tel:+2348109117784" className="text-[#014751] font-bold text-lg hover:underline decoration-2 underline-offset-4">+234 810 911 7784</a>
                   </div>
                 </div>
               </motion.div>

@@ -313,10 +313,10 @@ const Footer = ({ showAppDownload = true }: FooterProps) => {
             <ul className="space-y-4">
               <li>
                 <a
-                  href="tel:+23480109117784"
+                  href="tel:+2348109117784"
                   className="hover:text-yellow-600 transition-colors"
                 >
-                  +234 801 0911 7784
+                  +234 810 911 7784
                 </a>
               </li>
               <li>
