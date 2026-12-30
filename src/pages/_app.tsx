@@ -25,9 +25,18 @@ const greyQo = Grey_Qo({
 });
 
 import CookieConsent from "@/components/CookieConsent";
+import { trackPageview } from "@/lib/track";
 
 export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter();
+
+  // Count page views with our own analytics (no third party).
+  useEffect(() => {
+    trackPageview(window.location.pathname);
+    const onRoute = (url: string) => trackPageview(url);
+    router.events.on("routeChangeComplete", onRoute);
+    return () => router.events.off("routeChangeComplete", onRoute);
+  }, [router.events]);
 
   // Global URL Sanitizer: Removes ugly tracking parameters
   useEffect(() => {
